@@ -2,7 +2,6 @@ extends Area2D
 ## Falling asteroid obstacle: destroyed by player bullets, damages the player on contact.
 
 const AST_BASE := "res://assets/Foozle_2DS0015_Void_EnvironmentPack/Asteroids/PNGs/Asteroid 01 - Base.png"
-const AST_EXPLODE := "res://assets/Foozle_2DS0015_Void_EnvironmentPack/Asteroids/PNGs/Asteroid 01 - Explode.png"
 const SIZE := 96
 const SCALE := 0.5
 
@@ -52,15 +51,6 @@ func die() -> void:
 	_dead = true
 	Game.add_score(30)
 	Game.add_kill()
-	var d := AnimatedSprite2D.new()
-	d.sprite_frames = Atlas.strip(AST_EXPLODE, SIZE, SIZE, 8, 14)
-	d.scale = Vector2(SCALE, SCALE)
-	d.position = position
-	d.z_index = 2
-	d.play()
-	Game.world.add_child(d)
-	d.animation_finished.connect(d.queue_free)
-	Sfx.play("boom_s")
 	queue_free()
 
 

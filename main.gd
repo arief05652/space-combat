@@ -32,7 +32,7 @@ var spawned := 0
 var wtime := 0.0
 var _boss_spawned := false
 var _asteroid_timer := 0.0
-const ASTEROID_INTERVAL := 2.2
+const ASTEROID_INTERVAL := 3.5
 
 
 func _ready() -> void:
@@ -200,9 +200,16 @@ func _spawn_asteroid() -> void:
 	)
 
 
+func _clear_transients() -> void:
+	for g in ["enemies", "enemy_bullet", "player_bullet", "pickup", "explosions"]:
+		for n in get_tree().get_nodes_in_group(g):
+			n.queue_free()
+
+
 # Boss died: ship to top-center, darken, show LEVEL N, change map, then resume.
 func _on_boss_cleared() -> void:
 	Game.set_state(Game.State.TRANSITION)
+	_clear_transients()
 	var ss := get_viewport_rect().size
 	var t1 := create_tween()
 	t1.tween_property(player, "position", Vector2(ss.x / 2.0, 90.0), 1.0)
@@ -223,9 +230,7 @@ func _on_boss_cleared() -> void:
 
 
 func restart() -> void:
-	for g in ["enemies", "enemy_bullet", "player_bullet", "pickup"]:
-		for n in get_tree().get_nodes_in_group(g):
-			n.queue_free()
+	_clear_transients()
 	if is_instance_valid(player):
 		player.queue_free()
 	_asteroid_timer = 0.0
