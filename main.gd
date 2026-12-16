@@ -5,15 +5,7 @@ const PlayerScene := preload("res://scenes/player.tscn")
 const HudScene := preload("res://scenes/hud.tscn")
 const AsteroidScene := preload("res://scenes/asteroid.tscn")
 
-# Map zones cycle each stage so the background never gets boring.
-const ZONE_ORDER := ["nebula_rim", "gas_giant", "asteroid_belt", "dead_station"]
-const ZONE_LAYERS := {
-	"nebula_rim": ["stars_far", "nebula", "stars_near", "dust"],
-	"gas_giant": ["stars_far", "nebula", "stars_near", "dust"],
-	"asteroid_belt": ["stars_far", "nebula", "stars_near", "asteroid_silhouettes"],
-	"dead_station": ["stars_far", "nebula", "stars_near", "structure"],
-}
-const LAYER_SPEEDS := [12.0, 26.0, 48.0, 110.0]
+# Map definitions shared with the main menu (Maps) so both show the same zones.
 
 const ENEMY := {
 	"scout": {"ship": "Scout", "hp": 1, "score": 100, "speed": 200, "pattern": "straight", "size": 64, "scale": 0.55},
@@ -26,6 +18,7 @@ const ENEMY := {
 var hud: Hud
 var player: Node2D
 var _layers: Array = []
+var _decor: Array = []
 var _waves: Array = []
 var wi := 0
 var spawned := 0
@@ -39,9 +32,9 @@ func _ready() -> void:
 	Game.world = self
 	hud = HudScene.instantiate()
 	add_child(hud)
+	_rebuild_background()
 	_spawn_player()
 	Game.reset()
-	_rebuild_background()
 	_start_stage()
 	Game.boss_cleared.connect(_on_boss_cleared)
 	get_viewport().size_changed.connect(queue_redraw)
@@ -55,8 +48,12 @@ func _rebuild_background() -> void:
 	for l in _layers:
 		l[0].queue_free()
 	_layers.clear()
-	var zone: String = ZONE_ORDER[(Game.level - 1) % ZONE_ORDER.size()]
-	var names: Array = ZONE_LAYERS[zone]
+	for d in _decor:
+		d.queue_free()
+	_decor.clear()
+	var m: Dictionary = Maps.map_at(Game.level)
+	var zone: String = m.zone
+	var names: Array = Maps.ZONE_LAYERS[zone]
 	for i in names.size():
 		var s := Sprite2D.new()
 		s.texture = load("res://assets/backgrounds/%s/%s.png" % [zone, names[i]])
@@ -67,7 +64,29 @@ func _rebuild_background() -> void:
 		s.position = Vector2(0, -512)
 		s.z_index = _layers.size() + 1
 		add_child(s)
-		_layers.append([s, LAYER_SPEEDS[i]])
+		_layers.append([s, Maps.LAYER_SPEEDS[i]])
+	# distant animated planet decor (z 0, under player z 0 added later)
+	if m.planet != "":
+		var planet := AnimatedSprite2D.new()
+		planet.sprite_frames = Atlas.strip(m.planet, 96, 96, Maps.PLANET_FRAMES, 6)
+		planet.scale = Vector2(1.5, 1.5)
+		planet.position = Vector2(get_viewport_rect().size.x / 2.0, 130)
+		planet.z_index = 0
+		planet.play()
+		add_child(planet)
+	# drifting asteroid decor (background only)
+	var ss := get_viewport_rect().size
+	for i in m.asteroids:
+		var ast := Sprite2D.new()
+		ast.texture = load(Maps.ASTEROID)
+		var sc := randf_range(0.25, 0.5)
+		ast.scale = Vector2(sc, sc)
+		ast.position = Vector2(randf_range(20, ss.x - 20), randf_range(-40, ss.y))
+		ast.rotation = randf_range(-3.14, 3.14)
+		ast.z_index = 0
+		ast.modulate.a = 0.7
+		add_child(ast)
+		_decor.append(ast)
 
 
 func _spawn_player() -> void:
@@ -118,6 +137,12 @@ func _process(delta: float) -> void:
 		l[0].position.y += l[1] * delta
 		if l[0].position.y > 0.0:
 			l[0].position.y -= 512.0
+
+	var ss := get_viewport_rect().size
+	for d in _decor:
+		d.position.y += 8.0 * delta
+		if d.position.y > ss.y + 40:
+			d.position.y = -40
 
 	if Game.state != Game.State.PLAY or _boss_spawned:
 		return

@@ -1,19 +1,12 @@
 extends Control
-## Main menu: background cycles between the stage map zones (like in-game) while the
-## ship flies forward, plus PLAY button and best score.
+## Main menu: shows the same stage maps as in-game (via Maps), cycling through them
+## while the ship flies forward. Background uses the kit zone layers + EnvironmentPack
+## planet and asteroid decor.
 
-# Map zones cycle so the menu background keeps changing.
-const ZONE_ORDER := ["nebula_rim", "gas_giant", "asteroid_belt", "dead_station"]
-const ZONE_LAYERS := {
-	"nebula_rim": ["stars_far", "nebula", "stars_near", "dust"],
-	"gas_giant": ["stars_far", "nebula", "stars_near", "dust"],
-	"asteroid_belt": ["stars_far", "nebula", "stars_near", "asteroid_silhouettes"],
-	"dead_station": ["stars_far", "nebula", "stars_near", "structure"],
-}
+# Menu scroll is faster than in-game so the "flying forward" feels lively.
 const LAYER_SPEEDS := [30.0, 60.0, 95.0, 160.0]
 const ZONE_INTERVAL := 7.0
-
-const ASTEROID := "res://assets/Foozle_2DS0015_Void_EnvironmentPack/Asteroids/PNGs/Asteroid 01 - Base.png"
+const DECOR_DRIFT := 10.0  # px/s asteroid decor drifts down
 
 const FOZ := "res://assets/Foozle_2DS0011_Void_MainShip/Main Ship/Main Ship - "
 const FOZ_BASE := FOZ + "Bases/PNGs/Main Ship - Base - Full health.png"
@@ -22,7 +15,7 @@ const FOZ_ENGINE := FOZ + "Engine Effects/PNGs/Main Ship - Engines - Base Engine
 const SHIP_FORWARD := 28.0  # px/s the ship flies up = forward
 
 var _layers: Array = []
-var _asteroids: Array = []
+var _decor: Array = []
 var _preview_node: Node2D
 var _bg: Node2D
 var _zone_idx := 0
@@ -47,22 +40,15 @@ func _background(s: Vector2) -> void:
 	add_child(_bg)
 	_build_zone()
 
-	for i in 3:
-		var ast := Sprite2D.new()
-		ast.texture = load(ASTEROID)
-		ast.scale = Vector2(0.3, 0.3)
-		ast.position = Vector2(randf_range(20, s.x - 20), randf_range(s.y * 0.5, s.y + 60))
-		ast.rotation = randf_range(-3.14, 3.14)
-		add_child(ast)
-		_asteroids.append([ast, randf_range(4, 9)])
-
 
 func _build_zone() -> void:
 	for child in _bg.get_children():
 		child.queue_free()
 	_layers.clear()
-	var zone: String = ZONE_ORDER[_zone_idx % ZONE_ORDER.size()]
-	var names: Array = ZONE_LAYERS[zone]
+	_decor.clear()
+	var m: Dictionary = Maps.map_at(_zone_idx + 1)
+	var zone: String = m.zone
+	var names: Array = Maps.ZONE_LAYERS[zone]
 	for i in names.size():
 		var sp := Sprite2D.new()
 		sp.texture = load("res://assets/backgrounds/%s/%s.png" % [zone, names[i]])
@@ -74,6 +60,25 @@ func _build_zone() -> void:
 		sp.z_index = _layers.size() + 1
 		_bg.add_child(sp)
 		_layers.append([sp, LAYER_SPEEDS[i]])
+	if m.planet != "":
+		var planet := AnimatedSprite2D.new()
+		planet.sprite_frames = Atlas.strip(m.planet, 96, 96, Maps.PLANET_FRAMES, 6)
+		planet.scale = Vector2(2.0, 2.0)
+		planet.position = Vector2(get_viewport_rect().size.x / 2.0, 140)
+		planet.z_index = 5
+		planet.play()
+		_bg.add_child(planet)
+	var ss := get_viewport_rect().size
+	for i in m.asteroids:
+		var ast := Sprite2D.new()
+		ast.texture = load(Maps.ASTEROID)
+		var sc := randf_range(0.35, 0.6)
+		ast.scale = Vector2(sc, sc)
+		ast.position = Vector2(randf_range(20, ss.x - 20), randf_range(-40, ss.y + 40))
+		ast.rotation = randf_range(-3.14, 3.14)
+		ast.z_index = 5
+		_bg.add_child(ast)
+		_decor.append(ast)
 
 
 func _change_zone() -> void:
@@ -135,24 +140,22 @@ func _buttons(s: Vector2) -> void:
 
 
 func _process(delta: float) -> void:
+	var ss := get_viewport_rect().size
 	for l in _layers:
 		l[0].position.y += l[1] * delta
 		if l[0].position.y > 0.0:
 			l[0].position.y -= 512.0
+	for d in _decor:
+		d.position.y += DECOR_DRIFT * delta
+		if d.position.y > ss.y + 60:
+			d.position.y = -60
 
 	_zone_timer += delta
 	if _zone_timer >= ZONE_INTERVAL:
 		_zone_timer = 0.0
 		_change_zone()
 
-	for a in _asteroids:
-		a[0].position.y -= a[1] * delta
-		var s := get_viewport_rect().size
-		if a[0].position.y < -60:
-			a[0].position.y = s.y + 60
-
 	if is_instance_valid(_preview_node):
 		_preview_node.position.y -= SHIP_FORWARD * delta
-		var s := get_viewport_rect().size
 		if _preview_node.position.y < -40:
-			_preview_node.position.y = s.y + 40
+			_preview_node.position.y = ss.y + 40
