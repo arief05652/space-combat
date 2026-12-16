@@ -28,7 +28,6 @@ var _invuln := 0.0
 var _touch_index := -1
 var _rapid := 0.0
 var _dead := false
-var _weapon_timer := 0.0
 
 var _hull_tex := {}
 var _hull: Sprite2D
@@ -197,11 +196,6 @@ func _process(delta: float) -> void:
 	position.y = clampf(position.y, 16, ss.y - 16)
 
 	rotation = clampf(mv.x * 0.06, -0.2, 0.2)
-	if _weapon_timer > 0.0:
-		_weapon_timer -= delta
-		if _weapon_timer <= 0.0:
-			_weapon.stop()
-			_weapon.frame = 0
 
 	if _invuln > 0.0:
 		_invuln -= delta
@@ -225,8 +219,6 @@ func _fire() -> void:
 	var proj: String = WEAPON_PROJ[_weapon_tier]
 	var frames := Atlas.strip(FOZ_PROJ % proj, 32, 32, WEAPON_PROJ_FRAMES[proj], 20)
 	Game.spawn_bullet_frames(frames, muzzle, Vector2(0, -1), 430.0, Game.L_PBULLET, Game.L_ENEMY, 1)
-	_weapon.play("default")
-	_weapon_timer = 0.1
 	Sfx.play("shoot", 1.0 + randf_range(-0.05, 0.05))
 
 
