@@ -17,6 +17,7 @@ const BOSS_LEFT := -118.0
 const BOSS_WIDTH := 236.0
 @onready var boss_bg: NinePatchRect = $Safe/BossBarBg
 @onready var overlay: ColorRect = $Overlay
+@onready var dialog: NinePatchRect = $Dialog
 @onready var banner: TextureRect = $Banner
 @onready var banner_text: PixelText = $BannerText
 @onready var pause_btn: TextureButton = $Safe/PauseBtn
@@ -60,9 +61,11 @@ func _ready() -> void:
 	retry_btn.pressed.connect(func() -> void: get_tree().reload_current_scene())
 	menu_btn.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://scenes/menu.tscn"))
 	resume_btn.pressed.connect(Game.toggle_pause)
-	retry_btn.hide()
-	menu_btn.hide()
-	resume_btn.hide()
+	for b in [retry_btn, menu_btn, resume_btn]:
+		b.stretch_mode = TextureButton.STRETCH_SCALE
+		b.ignore_texture_size = true
+		b.hide()
+	dialog.hide()
 
 	Game.score_changed.connect(update_score)
 	Game.hi_changed.connect(update_hi)
@@ -128,6 +131,7 @@ func _on_level(n: int) -> void:
 
 func show_pause(show: bool) -> void:
 	overlay.visible = show
+	dialog.visible = show
 	banner.visible = show
 	banner_text.visible = false
 	retry_btn.visible = false
@@ -144,6 +148,7 @@ func show_pause(show: bool) -> void:
 
 func show_end(banner_frame: String, _text: String) -> void:
 	overlay.show()
+	dialog.show()
 	banner.show()
 	banner_text.visible = false
 	resume_btn.hide()

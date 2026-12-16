@@ -10,6 +10,9 @@ static func insets(visible: Vector2) -> Vector4:
 		return Vector4.ZERO
 	var sc := float(win.x) / visible.x
 	var a := DisplayServer.get_display_safe_area()
+	# On desktop the reported area is the whole display, not our window: ignore it.
+	if a.end.x > win.x or a.end.y > win.y or a.position.x < 0 or a.position.y < 0:
+		return Vector4.ZERO
 	return Vector4(
 		maxf(0.0, a.position.x / sc),
 		maxf(0.0, a.position.y / sc),
