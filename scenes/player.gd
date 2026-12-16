@@ -1,7 +1,6 @@
 extends Area2D
-## Player ship. Two modes:
-##  - Foozle (default): detailed hull + engine fx + weapon + shield; endless in-run levels change look.
-##  - Kit: one of the 99 sprite variants with banking anims.
+## Player ship (Foozle): hull + animated engine/weapon/shield.
+## Endless in-run levels change the engine/weapon tiers, so the look upgrades as you play.
 
 const FOZ := "res://assets/Foozle_2DS0011_Void_MainShip/Main Ship/Main Ship - "
 const FOZ_BASE := FOZ + "Bases/PNGs/Main Ship - Base - %s.png"
@@ -17,13 +16,12 @@ const WEAPON_FRAMES := {"Auto Cannon": 7, "Big Space Gun": 12, "Rockets": 17, "Z
 const WEAPON_PROJ := ["Auto cannon bullet", "Big Space Gun", "Rocket", "Zapper"]
 const WEAPON_PROJ_FRAMES := {"Auto cannon bullet": 4, "Big Space Gun": 10, "Rocket": 3, "Zapper": 8}
 const SHIELD_ORDER := ["Front Shield", "Front and Side Shield", "Round Shield", "Invincibility Shield"]
-const SHIELD_FRAMES := {"Front": 10, "Front and Side": 6, "Round": 12, "Invincibility": 10}
+const SHIELD_FRAMES := {"Front Shield": 10, "Front and Side Shield": 6, "Round Shield": 12, "Invincibility Shield": 10}
 const HULL_TEXTURES := ["Full health", "Slight damage", "Very damaged", "Damaged"]
 
 var speed := 210.0
 var fire_cooldown := 0.16
 var weapon_level := 1
-var is_foozle := true
 
 var _fire_timer := 0.0
 var _invuln := 0.0
@@ -37,7 +35,6 @@ var _hull: Sprite2D
 var _engine_fx: AnimatedSprite2D
 var _weapon: AnimatedSprite2D
 var _shield: AnimatedSprite2D
-var _kit: AnimatedSprite2D
 var _engine_tier := -1
 var _weapon_tier := -1
 var _shield_tier := -1
@@ -51,12 +48,7 @@ func setup() -> void:
 	collision_mask = Game.L_ENEMY | Game.L_EBULLET | Game.L_PICKUP
 	add_to_group("player")
 	Game.player = self
-
-	is_foozle = Save.selected == ShipCatalog.FOOZLE
-	if is_foozle:
-		_build_foozle()
-	else:
-		_build_kit(Save.selected)
+	_build_foozle()
 
 	var cs := CollisionShape2D.new()
 	var sh := CircleShape2D.new()
@@ -95,14 +87,6 @@ func _build_foozle() -> void:
 
 	_apply_tiers()
 	_update_hull(Game.health)
-
-
-func _build_kit(selected: String) -> void:
-	_kit = AnimatedSprite2D.new()
-	_kit.sprite_frames = Atlas.frames("res://assets/sprites/ships.json", "res://assets/sprites/ships.png")
-	_kit.animation = selected + "_idle"
-	_kit.play()
-	add_child(_kit)
 
 
 func _engine_tier_of() -> int:
@@ -148,8 +132,6 @@ func _apply_shield() -> void:
 
 
 func _update_hull(_hp: int) -> void:
-	if not is_foozle:
-		return
 	var r := float(Game.health) / float(Game.max_health)
 	var idx := 0
 	if r <= 0.0:
@@ -162,8 +144,7 @@ func _update_hull(_hp: int) -> void:
 
 
 func _on_level_changed(_level: int) -> void:
-	if is_foozle:
-		_apply_tiers()
+	_apply_tiers()
 
 
 func reset_health() -> void:
@@ -238,15 +219,12 @@ func _process(delta: float) -> void:
 	position.x = clampf(position.x, 16, ss.x - 16)
 	position.y = clampf(position.y, 16, ss.y - 16)
 
-	if is_foozle:
-		rotation = clampf(mv.x * 0.06, -0.2, 0.2)
-		if _weapon_timer > 0.0:
-			_weapon_timer -= delta
-			if _weapon_timer <= 0.0:
-				_weapon.stop()
-				_weapon.frame = 0
-	else:
-		_bank(mv.x)
+	rotation = clampf(mv.x * 0.06, -0.2, 0.2)
+	if _weapon_timer > 0.0:
+		_weapon_timer -= delta
+		if _weapon_timer <= 0.0:
+			_weapon.stop()
+			_weapon.frame = 0
 
 	if _invuln > 0.0:
 		_invuln -= delta
@@ -265,51 +243,13 @@ func _process(delta: float) -> void:
 		_rapid -= delta
 
 
-func _bank(vx: float) -> void:
-	if _kit == null:
-		return
-	var bank := "idle"
-	if vx < -0.3:
-		bank = "bl1" if absf(vx) < 0.7 else "bl2"
-	elif vx > 0.3:
-		bank = "br1" if absf(vx) < 0.7 else "br2"
-	var want := Save.selected + "_" + bank
-	if _kit.animation != want:
-		_kit.play(want)
-
-
 func _fire() -> void:
 	var muzzle := position + Vector2(0, -24)
-	if is_foozle:
-		_fire_foozle(muzzle)
-		return
-	_fire_kit(muzzle)
-
-
-func _fire_foozle(muzzle: Vector2) -> void:
 	var proj: String = WEAPON_PROJ[_weapon_tier]
 	var frames := Atlas.strip(FOZ_PROJ % proj, 32, 32, WEAPON_PROJ_FRAMES[proj], 20)
 	Game.spawn_bullet_frames(frames, muzzle, Vector2(0, -1), 430.0, Game.L_PBULLET, Game.L_ENEMY, 1)
 	_weapon.play("default")
 	_weapon_timer = 0.1
-	Sfx.play("shoot", 1.0 + randf_range(-0.05, 0.05))
-
-
-func _fire_kit(muzzle: Vector2) -> void:
-	var anim := "bullet_needle_cyan"
-	match weapon_level:
-		1:
-			Game.spawn_bullet(anim, muzzle, Vector2(0, -1), 430.0, Game.L_PBULLET, Game.L_ENEMY, 1)
-		2:
-			Game.spawn_bullet("bullet_needle_cyan", muzzle, Vector2(0, -1), 430.0, Game.L_PBULLET, Game.L_ENEMY, 1)
-			Game.spawn_bullet("bullet_crescent_cyan", muzzle + Vector2(4, 0), Vector2(0.25, -1).normalized(), 400.0, Game.L_PBULLET, Game.L_ENEMY, 1)
-			Game.spawn_bullet("bullet_crescent_cyan", muzzle - Vector2(4, 0), Vector2(-0.25, -1).normalized(), 400.0, Game.L_PBULLET, Game.L_ENEMY, 1)
-		_:
-			Game.spawn_bullet("bullet_needle_cyan", muzzle, Vector2(0, -1), 430.0, Game.L_PBULLET, Game.L_ENEMY, 1)
-			Game.spawn_bullet("bullet_crescent_cyan", muzzle + Vector2(8, 2), Vector2(0.45, -1).normalized(), 380.0, Game.L_PBULLET, Game.L_ENEMY, 1)
-			Game.spawn_bullet("bullet_crescent_cyan", muzzle - Vector2(8, 2), Vector2(-0.45, -1).normalized(), 380.0, Game.L_PBULLET, Game.L_ENEMY, 1)
-			Game.spawn_bullet("bullet_orb_cyan", muzzle + Vector2(0, 6), Vector2(0, -1), 360.0, Game.L_PBULLET, Game.L_ENEMY, 1, 0.8)
-	Game.spawn_explosion("muzzle_round_cyan", muzzle, 0.6)
 	Sfx.play("shoot", 1.0 + randf_range(-0.05, 0.05))
 
 

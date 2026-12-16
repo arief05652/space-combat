@@ -78,7 +78,6 @@ func die() -> void:
 	_dead = true
 	Game.add_score(score_value)
 	Game.add_kill()
-	Save.add_coins(1)
 	Game.spawn_explosion("explosion_fire_m", position, 1.0)
 	Sfx.play("boom_s")
 	_drop()

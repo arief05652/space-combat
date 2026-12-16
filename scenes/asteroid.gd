@@ -52,7 +52,6 @@ func die() -> void:
 	_dead = true
 	Game.add_score(30)
 	Game.add_kill()
-	Save.add_coins(1)
 	var d := AnimatedSprite2D.new()
 	d.sprite_frames = Atlas.strip(AST_EXPLODE, SIZE, SIZE, 8, 14)
 	d.scale = Vector2(SCALE, SCALE)

@@ -40,9 +40,22 @@ var world: Node2D
 var player: Node2D
 
 
+const HI_FILE := "user://space_combat_hi.txt"
+
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	high_score = Save.hi
+	_load_high_score()
+
+
+func _load_high_score() -> void:
+	if FileAccess.file_exists(HI_FILE):
+		high_score = int(FileAccess.get_file_as_string(HI_FILE).strip_edges())
+
+
+func _save_high_score() -> void:
+	if high_score > 0:
+		FileAccess.open(HI_FILE, FileAccess.WRITE).store_string(str(high_score))
 
 
 # --- state ---
@@ -53,7 +66,6 @@ func reset() -> void:
 	level = 1
 	health = max_health
 	shield = 0
-	high_score = Save.hi
 	score_changed.emit(score)
 	lives_changed.emit(lives)
 	health_changed.emit(health)
@@ -80,10 +92,9 @@ func toggle_pause() -> void:
 # --- score / lives / health ---
 func add_score(n: int) -> void:
 	score += n
-	if score > Save.hi:
-		Save.hi = score
-		Save.save()
+	if score > high_score:
 		high_score = score
+		_save_high_score()
 		hi_changed.emit(high_score)
 	score_changed.emit(score)
 
@@ -105,7 +116,7 @@ func lose_life() -> void:
 	lives -= 1
 	lives_changed.emit(lives)
 	if lives <= 0:
-		Save.save()
+		_save_high_score()
 		set_state(State.OVER)
 
 

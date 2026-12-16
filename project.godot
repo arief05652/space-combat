@@ -19,8 +19,6 @@ config/icon="res://icon.svg"
 
 Atlas="*res://scripts/atlas.gd"
 Sfx="*res://scripts/sfx.gd"
-ShipCatalog="*res://scripts/ship_catalog.gd"
-Save="*res://scripts/save.gd"
 Game="*res://scripts/game.gd"
 
 [display]

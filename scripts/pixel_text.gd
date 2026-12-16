@@ -1,6 +1,7 @@
 class_name PixelText
 extends Control
-## Draws text using the kit's 5x7 bitmap font atlas (Godot 4 has no BitmapFont).
+## Draws the kit's 5x7 bitmap font as TextureRect + AtlasTexture per glyph.
+## (Immediate-mode draw_texture_rect_region breaks inside CanvasLayer + scaling.)
 
 const FONT_JSON := "res://assets/ui/font_5x7.json"
 const FONT_PNG_WHITE := "res://assets/ui/font_5x7_white.png"
@@ -8,11 +9,17 @@ const FONT_PNG_GOLD := "res://assets/ui/font_5x7_gold.png"
 const FONT_PNG_RED := "res://assets/ui/font_5x7_red.png"
 const FONT_PNG_CYAN := "res://assets/ui/font_5x7_cyan.png"
 
-@export var text := ""
-@export var glyph_scale := 1.0
+@export var glyph_scale := 1.0: set = set_glyph_scale
 @export var char_space := 1
-@export var centered := false
+@export var centered := false: set = set_centered
 @export var colour := "white"
+
+var text := "":
+	set(value):
+		if text == value:
+			return
+		text = value
+		_rebuild()
 
 var font_png := FONT_PNG_WHITE
 
@@ -22,7 +29,17 @@ var _font := {}
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_font = JSON.parse_string(FileAccess.get_file_as_string(FONT_JSON))
-	set_font_colour(colour)
+	_rebuild()
+
+
+func set_glyph_scale(v: float) -> void:
+	glyph_scale = v
+	_rebuild()
+
+
+func set_centered(v: bool) -> void:
+	centered = v
+	_rebuild()
 
 
 func set_font_colour(col: String) -> void:
@@ -35,7 +52,8 @@ func set_font_colour(col: String) -> void:
 			font_png = FONT_PNG_CYAN
 		_:
 			font_png = FONT_PNG_WHITE
-	queue_redraw()
+	colour = col
+	_rebuild()
 
 
 func text_width() -> float:
@@ -50,7 +68,9 @@ func text_width() -> float:
 	return maxf(0.0, w - char_space) * glyph_scale
 
 
-func _draw() -> void:
+func _rebuild() -> void:
+	for child in get_children():
+		child.queue_free()
 	if text.is_empty() or _font.is_empty():
 		return
 	var tex: Texture2D = load(font_png)
@@ -64,7 +84,14 @@ func _draw() -> void:
 		var g = _font.get("glyphs", {}).get(c)
 		if g == null:
 			continue
-		var src := Rect2(g["x"], g["y"], g["w"], g["h"])
-		var dst := Rect2(cursor, 0, g["w"] * glyph_scale, g["h"] * glyph_scale)
-		draw_texture_rect_region(tex, dst, src, Color(1, 1, 1, 1))
+		var at := AtlasTexture.new()
+		at.atlas = tex
+		at.region = Rect2(g["x"], g["y"], g["w"], g["h"])
+		var tr := TextureRect.new()
+		tr.texture = at
+		tr.position = Vector2(cursor, 0)
+		tr.scale = Vector2(glyph_scale, glyph_scale)
+		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(tr)
 		cursor += (g["advance"] + char_space) * glyph_scale
+	size = Vector2(text_width(), 11.0 * glyph_scale)

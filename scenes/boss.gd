@@ -149,7 +149,6 @@ func die() -> void:
 	Sfx.play("win", 0.9)
 	Game.add_score(2000)
 	Game.add_kill()
-	Save.add_coins(10)
 	Game.boss_cleared.emit()
 	Game.set_state(Game.State.WIN)
 	queue_free()
