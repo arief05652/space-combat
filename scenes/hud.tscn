@@ -136,6 +136,7 @@ stretch_mode = 1
 anchor_right = 1.0
 anchor_bottom = 1.0
 color = Color(0, 0, 0, 0.65)
+mouse_filter = 2
 
 [node name="Banner" type="TextureRect" parent="."]
 anchor_left = 0.5
