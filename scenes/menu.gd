@@ -59,7 +59,7 @@ func _build_zone() -> void:
 		var planet := AnimatedSprite2D.new()
 		planet.sprite_frames = Atlas.strip(m.planet, 96, 96, Maps.PLANET_FRAMES, 6)
 		planet.scale = Vector2(1.4, 1.4)
-		planet.position = Vector2(get_viewport_rect().size.x / 2.0, 205)
+		planet.position = Vector2(get_viewport_rect().size.x / 2.0, get_viewport_rect().size.y * 0.36)
 		planet.z_index = -80
 		planet.modulate = Color(0.45, 0.45, 0.55)
 		planet.play()
