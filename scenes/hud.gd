@@ -9,6 +9,7 @@ extends CanvasLayer
 @onready var hp_bar: TextureProgressBar = $HpBar
 @onready var shield_bar: TextureProgressBar = $ShieldBar
 @onready var boss_bar: TextureProgressBar = $BossBar
+@onready var boss_bg: TextureRect = $BossBarBg
 @onready var overlay: ColorRect = $Overlay
 @onready var banner: TextureRect = $Banner
 @onready var banner_text: PixelText = $BannerText
@@ -49,6 +50,7 @@ func _ready() -> void:
 	banner.hide()
 	banner_text.hide()
 	boss_bar.hide()
+	boss_bg.hide()
 	_on_level(Game.level)
 
 
@@ -83,11 +85,13 @@ func _on_wave(n: int) -> void:
 
 func _on_boss(ratio: float) -> void:
 	boss_bar.show()
+	boss_bg.show()
 	boss_bar.value = ratio
 
 
 func show_boss(show: bool) -> void:
 	boss_bar.visible = show
+	boss_bg.visible = show
 
 
 func _on_level(n: int) -> void:

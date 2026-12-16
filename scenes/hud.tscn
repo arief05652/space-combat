@@ -19,6 +19,9 @@ region = Rect2(774, 107, 48, 10)
 [sub_resource type="AtlasTexture" id="A_shieldbg"]
 atlas = ExtResource("2_ui")
 region = Rect2(823, 107, 48, 8)
+[sub_resource type="AtlasTexture" id="A_bossbg"]
+atlas = ExtResource("2_ui")
+region = Rect2(872, 107, 112, 14)
 [sub_resource type="AtlasTexture" id="A_pause_n"]
 atlas = ExtResource("2_ui")
 region = Rect2(335, 86, 20, 20)
@@ -96,12 +99,22 @@ offset_bottom = -1.0
 stretch = true
 texture_progress = SubResource("A_shield")
 
+[node name="BossBarBg" type="TextureRect" parent="."]
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -122.0
+offset_top = 12.0
+offset_right = 122.0
+offset_bottom = 26.0
+texture = SubResource("A_bossbg")
+stretch_mode = 3
+
 [node name="BossBar" type="TextureProgressBar" parent="."]
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -100.0
+offset_left = -120.0
 offset_top = 14.0
-offset_right = 100.0
+offset_right = 120.0
 offset_bottom = 24.0
 stretch = true
 texture_progress = SubResource("A_boss")

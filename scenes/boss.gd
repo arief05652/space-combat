@@ -159,10 +159,12 @@ func die() -> void:
 		var tex: Texture2D = load(destr_path)
 		var frames := maxi(1, int(tex.get_width() / _size))
 		d.sprite_frames = Atlas.strip(destr_path, _size, _size, frames, 14)
+		d.sprite_frames.set_animation_loop("default", false)
 		d.scale = Vector2(_scale, _scale)
 		d.position = position
 		d.z_index = 2
 		d.play()
+		d.add_to_group("explosions")
 		Game.world.add_child(d)
 		d.animation_finished.connect(d.queue_free)
 	Sfx.play("boom")
