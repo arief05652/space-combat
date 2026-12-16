@@ -23,6 +23,7 @@ const BOSS_WIDTH := 236.0
 @onready var level_text: PixelText = $Safe/LevelText
 @onready var retry_btn: TextureButton = $RetryBtn
 @onready var menu_btn: TextureButton = $MenuBtn
+@onready var resume_btn: TextureButton = $ResumeBtn
 @onready var transition: ColorRect = $Transition
 @onready var transition_text: PixelText = $TransitionText
 @onready var safe: Control = $Safe
@@ -54,10 +55,14 @@ func _ready() -> void:
 	retry_btn.texture_pressed = Atlas.tex(Atlas.UI_JSON, Atlas.UI_PNG, "ion_btn_retry_pressed")
 	menu_btn.texture_normal = Atlas.tex(Atlas.UI_JSON, Atlas.UI_PNG, "ion_btn_menu_normal")
 	menu_btn.texture_pressed = Atlas.tex(Atlas.UI_JSON, Atlas.UI_PNG, "ion_btn_menu_pressed")
+	resume_btn.texture_normal = Atlas.tex(Atlas.UI_JSON, Atlas.UI_PNG, "ion_btn_resume_normal")
+	resume_btn.texture_pressed = Atlas.tex(Atlas.UI_JSON, Atlas.UI_PNG, "ion_btn_resume_pressed")
 	retry_btn.pressed.connect(func() -> void: get_tree().reload_current_scene())
 	menu_btn.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://scenes/menu.tscn"))
+	resume_btn.pressed.connect(Game.toggle_pause)
 	retry_btn.hide()
 	menu_btn.hide()
+	resume_btn.hide()
 
 	Game.score_changed.connect(update_score)
 	Game.hi_changed.connect(update_hi)
@@ -126,7 +131,8 @@ func show_pause(show: bool) -> void:
 	banner.visible = show
 	banner_text.visible = false
 	retry_btn.visible = false
-	menu_btn.visible = false
+	resume_btn.visible = show
+	menu_btn.visible = show
 	if show:
 		banner.texture = Atlas.tex(Atlas.UI_JSON, Atlas.UI_PNG, "banner_paused")
 		pause_btn.texture_normal = Atlas.tex(Atlas.UI_JSON, Atlas.UI_PNG, "ion_iconbtn_play_normal")
@@ -140,6 +146,7 @@ func show_end(banner_frame: String, _text: String) -> void:
 	overlay.show()
 	banner.show()
 	banner_text.visible = false
+	resume_btn.hide()
 	retry_btn.show()
 	menu_btn.show()
 	banner.texture = Atlas.tex(Atlas.UI_JSON, Atlas.UI_PNG, banner_frame)

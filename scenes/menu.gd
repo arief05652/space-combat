@@ -35,6 +35,7 @@ func _background(s: Vector2) -> void:
 	var base := ColorRect.new()
 	base.color = Color(0.01, 0.01, 0.04)
 	base.set_anchors_preset(Control.PRESET_FULL_RECT)
+	base.z_index = -100  # keep the opaque base behind the negative-z parallax layers
 	add_child(base)
 	_bg = Node2D.new()
 	add_child(_bg)
@@ -50,10 +51,10 @@ func _build_zone() -> void:
 	var zone: String = m.zone
 	var names: Array = Maps.ZONE_LAYERS[zone]
 	for i in names.size():
-		_layers.append(_bg_layer("res://assets/backgrounds/%s/%s.png" % [zone, names[i]], LAYER_SPEEDS[i], -90 + i, 1.0))
+		_layers.append(_bg_layer("res://assets/backgrounds/%s/%s.png" % [zone, names[i]], LAYER_SPEEDS[i], -90 + i, Color.WHITE))
 	# the same nebula drawn over the ship: it slips under the cloud and out again
 	if "nebula" in names:
-		_layers.append(_bg_layer("res://assets/backgrounds/%s/nebula.png" % zone, 140.0, 8, 0.8))
+		_layers.append(_bg_layer("res://assets/backgrounds/%s/nebula.png" % zone, 140.0, 8, Color(1, 1, 1, 0.5)))
 	if m.planet != "":
 		var planet := AnimatedSprite2D.new()
 		planet.sprite_frames = Atlas.strip(m.planet, 96, 96, Maps.PLANET_FRAMES, 6)
@@ -77,7 +78,7 @@ func _build_zone() -> void:
 
 
 # One parallax layer sized to the real viewport, so no gaps on any screen.
-func _bg_layer(path: String, speed: float, z: int, alpha: float) -> Array:
+func _bg_layer(path: String, speed: float, z: int, tint: Color) -> Array:
 	var ss := get_viewport_rect().size
 	var sp := Sprite2D.new()
 	sp.texture = load(path)
@@ -88,7 +89,7 @@ func _bg_layer(path: String, speed: float, z: int, alpha: float) -> Array:
 	sp.region_rect = Rect2(0, 0, ss.x, ss.y + th)
 	sp.position = Vector2(0, 0)
 	sp.z_index = z
-	sp.modulate.a = alpha
+	sp.modulate = tint
 	_bg.add_child(sp)
 	return [sp, speed, th]
 

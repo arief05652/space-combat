@@ -94,4 +94,3 @@ func _rebuild() -> void:
 		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(tr)
 		cursor += (g["advance"] + char_space) * glyph_scale
-	size = Vector2(text_width(), 11.0 * glyph_scale)

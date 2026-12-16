@@ -23,8 +23,8 @@ Game="*res://scripts/game.gd"
 
 [display]
 
-window/size/viewport_width=320
-window/size/viewport_height=480
+window/size/viewport_width=360
+window/size/viewport_height=800
 window/size/resizable=false
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
