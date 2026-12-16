@@ -28,7 +28,8 @@ const BossScene := preload("res://scenes/boss.tscn")
 
 var state: int = State.READY
 var score := 0
-var lives := 3
+const MAX_LIVES := 3
+var lives := MAX_LIVES
 var kills := 0
 var level := 1
 var high_score := 0
@@ -61,7 +62,7 @@ func _save_high_score() -> void:
 # --- state ---
 func reset() -> void:
 	score = 0
-	lives = 3
+	lives = MAX_LIVES
 	kills = 0
 	level = 1
 	health = max_health
@@ -110,7 +111,7 @@ func set_level(n: int) -> void:
 
 
 func add_life() -> void:
-	lives += 1
+	lives = mini(lives + 1, MAX_LIVES)
 	lives_changed.emit(lives)
 
 
