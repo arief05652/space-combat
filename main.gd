@@ -37,6 +37,12 @@ const ASTEROID_INTERVAL := 3.5
 
 func _ready() -> void:
 	Game.world = self
+	var base := ColorRect.new()
+	base.color = Color(0.02, 0.02, 0.06)
+	base.size = get_viewport_rect().size
+	base.z_index = -100
+	base.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(base)
 	hud = HudScene.instantiate()
 	add_child(hud)
 	_rebuild_background()
@@ -45,10 +51,6 @@ func _ready() -> void:
 	_start_stage()
 	Game.boss_cleared.connect(_on_boss_cleared)
 	get_viewport().size_changed.connect(queue_redraw)
-
-
-func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, get_viewport_rect().size), Color(0.02, 0.02, 0.06))
 
 
 func _rebuild_background() -> void:
@@ -69,7 +71,7 @@ func _rebuild_background() -> void:
 		s.region_enabled = true
 		s.region_rect = Rect2(0, 0, 320, 1024)
 		s.position = Vector2(0, -512)
-		s.z_index = _layers.size() + 1
+		s.z_index = -90 + i  # background stays behind gameplay
 		add_child(s)
 		_layers.append([s, Maps.LAYER_SPEEDS[i]])
 	# distant animated planet decor (z 0, under player z 0 added later)
@@ -78,7 +80,7 @@ func _rebuild_background() -> void:
 		planet.sprite_frames = Atlas.strip(m.planet, 96, 96, Maps.PLANET_FRAMES, 6)
 		planet.scale = Vector2(1.3, 1.3)
 		planet.position = Vector2(get_viewport_rect().size.x / 2.0, 130)
-		planet.z_index = 0
+		planet.z_index = -80
 		# dark, blue-grey tint = reads as a planet very far behind the ship
 		planet.modulate = Color(0.38, 0.38, 0.48)
 		planet.play()
@@ -92,7 +94,7 @@ func _rebuild_background() -> void:
 		ast.scale = Vector2(sc, sc)
 		ast.position = Vector2(randf_range(20, ss.x - 20), randf_range(-40, ss.y))
 		ast.rotation = randf_range(-3.14, 3.14)
-		ast.z_index = 0
+		ast.z_index = -75
 		ast.modulate.a = 0.7
 		add_child(ast)
 		_decor.append(ast)

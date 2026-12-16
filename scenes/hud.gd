@@ -6,10 +6,16 @@ extends CanvasLayer
 @onready var score: PixelText = $Score
 @onready var hi: PixelText = $Hi
 @onready var lives: PixelText = $Lives
-@onready var hp_bar: TextureProgressBar = $HpBar
-@onready var shield_bar: TextureProgressBar = $ShieldBar
-@onready var boss_bar: TextureProgressBar = $BossBar
-@onready var boss_bg: TextureRect = $BossBarBg
+@onready var hp_bar: TextureRect = $HpBar
+@onready var shield_bar: TextureRect = $ShieldBar
+@onready var boss_bar: TextureRect = $BossBar
+
+# Fill geometry (matches hud.tscn inner rects).
+const HP_LEFT := 11.0
+const HP_WIDTH := 114.0
+const BOSS_LEFT := -118.0
+const BOSS_WIDTH := 236.0
+@onready var boss_bg: NinePatchRect = $BossBarBg
 @onready var overlay: ColorRect = $Overlay
 @onready var banner: TextureRect = $Banner
 @onready var banner_text: PixelText = $BannerText
@@ -70,13 +76,11 @@ func update_lives(v: int) -> void:
 
 
 func update_health(h: int) -> void:
-	hp_bar.max_value = Game.max_health
-	hp_bar.value = h
+	hp_bar.offset_right = HP_LEFT + clampf(float(h) / float(Game.max_health), 0.0, 1.0) * HP_WIDTH
 
 
 func update_shield(s: int) -> void:
-	shield_bar.max_value = Game.max_shield
-	shield_bar.value = s
+	shield_bar.offset_right = HP_LEFT + clampf(float(s) / float(Game.max_shield), 0.0, 1.0) * HP_WIDTH
 
 
 func _on_wave(n: int) -> void:
@@ -86,7 +90,7 @@ func _on_wave(n: int) -> void:
 func _on_boss(ratio: float) -> void:
 	boss_bar.show()
 	boss_bg.show()
-	boss_bar.value = ratio
+	boss_bar.offset_right = BOSS_LEFT + clampf(ratio, 0.0, 1.0) * BOSS_WIDTH
 
 
 func show_boss(show: bool) -> void:

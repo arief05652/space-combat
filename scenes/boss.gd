@@ -27,6 +27,7 @@ var phase_state := "idle"
 var t := 0.0
 var _base: Sprite2D
 var _engine: AnimatedSprite2D
+var _flash_mat: ShaderMaterial
 var _dead := false
 var _flash := 0.0
 var _fired := false
@@ -58,6 +59,9 @@ func setup(level: int) -> void:
 	_base = Sprite2D.new()
 	_base.texture = load(EN_BASE % _ship)
 	_base.scale = Vector2(_scale, _scale)
+	_flash_mat = ShaderMaterial.new()
+	_flash_mat.shader = preload("res://shaders/flash.gdshader")
+	_base.material = _flash_mat
 	add_child(_base)
 
 	var cs := CollisionShape2D.new()
@@ -102,9 +106,7 @@ func _process(delta: float) -> void:
 
 	if _flash > 0.0:
 		_flash -= delta
-		_base.modulate = Color(3, 3, 3)  # white overbright = clear hit flash
-	else:
-		_base.modulate = Color(1, 1, 1)
+	_flash_mat.set_shader_parameter("flash", clampf(_flash / 0.12, 0.0, 1.0))
 
 
 func do_attack() -> void:
@@ -137,7 +139,7 @@ func take_damage(dmg: int) -> void:
 	if _dead:
 		return
 	hp -= dmg
-	_flash = 0.08
+	_flash = 0.12
 	Game.boss_damaged.emit(hp / _base_hp)
 	if phase < 3 and hp <= _base_hp * (3 - phase) / 3.0:
 		phase += 1

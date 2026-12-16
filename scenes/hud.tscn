@@ -59,47 +59,53 @@ offset_bottom = 58.0
 text = "LIVES 3"
 colour = "cyan"
 
-[node name="HpBarBg" type="TextureRect" parent="."]
+[node name="HpBarBg" type="NinePatchRect" parent="."]
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_left = 9.0
-offset_top = -17.0
-offset_right = 127.0
-offset_bottom = -9.0
+offset_left = 8.0
+offset_top = -18.0
+offset_right = 128.0
+offset_bottom = -8.0
 texture = SubResource("A_hpbg")
-stretch_mode = 3
+patch_margin_left = 2
+patch_margin_top = 2
+patch_margin_right = 2
+patch_margin_bottom = 2
 
-[node name="HpBar" type="TextureProgressBar" parent="."]
+[node name="HpBar" type="TextureRect" parent="."]
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_left = 9.0
-offset_top = -17.0
-offset_right = 127.0
-offset_bottom = -9.0
-texture_progress = SubResource("A_hp")
-value = 3.0
+offset_left = 11.0
+offset_top = -16.0
+offset_right = 125.0
+offset_bottom = -10.0
+texture = SubResource("A_hp")
+stretch_mode = 1
 
-[node name="ShieldBarBg" type="TextureRect" parent="."]
+[node name="ShieldBarBg" type="NinePatchRect" parent="."]
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_left = 9.0
-offset_top = -7.0
-offset_right = 127.0
-offset_bottom = -1.0
+offset_left = 8.0
+offset_top = -8.0
+offset_right = 128.0
+offset_bottom = 0.0
 texture = SubResource("A_shieldbg")
-stretch_mode = 3
+patch_margin_left = 2
+patch_margin_top = 2
+patch_margin_right = 2
+patch_margin_bottom = 2
 
-[node name="ShieldBar" type="TextureProgressBar" parent="."]
+[node name="ShieldBar" type="TextureRect" parent="."]
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_left = 9.0
-offset_top = -7.0
-offset_right = 127.0
-offset_bottom = -1.0
-stretch = true
-texture_progress = SubResource("A_shield")
+offset_left = 11.0
+offset_top = -6.0
+offset_right = 125.0
+offset_bottom = -2.0
+texture = SubResource("A_shield")
+stretch_mode = 1
 
-[node name="BossBarBg" type="TextureRect" parent="."]
+[node name="BossBarBg" type="NinePatchRect" parent="."]
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -122.0
@@ -107,18 +113,20 @@ offset_top = 12.0
 offset_right = 122.0
 offset_bottom = 26.0
 texture = SubResource("A_bossbg")
-stretch_mode = 3
+patch_margin_left = 2
+patch_margin_top = 2
+patch_margin_right = 2
+patch_margin_bottom = 2
 
-[node name="BossBar" type="TextureProgressBar" parent="."]
+[node name="BossBar" type="TextureRect" parent="."]
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -120.0
-offset_top = 14.0
-offset_right = 120.0
-offset_bottom = 24.0
-stretch = true
-texture_progress = SubResource("A_boss")
-max_value = 1.0
+offset_left = -118.0
+offset_top = 15.0
+offset_right = 118.0
+offset_bottom = 23.0
+texture = SubResource("A_boss")
+stretch_mode = 1
 
 [node name="Overlay" type="ColorRect" parent="."]
 anchor_right = 1.0
