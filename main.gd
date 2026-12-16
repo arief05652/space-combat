@@ -32,6 +32,7 @@ var spawned := 0
 var wtime := 0.0
 var _boss_spawned := false
 var _asteroid_timer := 0.0
+var _over_elapsed := 0.0
 const ASTEROID_INTERVAL := 3.5
 
 
@@ -157,6 +158,11 @@ func _process(delta: float) -> void:
 		if d.position.y > ss.y + 40:
 			d.position.y = -40
 
+	if Game.state == Game.State.OVER:
+		_over_elapsed += delta
+	else:
+		_over_elapsed = 0.0
+
 	if Game.state != Game.State.PLAY or _boss_spawned:
 		return
 	wtime += delta
@@ -234,3 +240,7 @@ func _on_boss_cleared() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause") and Game.state in [Game.State.PLAY, Game.State.PAUSED]:
 		Game.toggle_pause()
+	elif Game.state == Game.State.OVER and _over_elapsed > 1.0:
+		# Let the game over screen show for a moment, then tap/click anywhere to restart.
+		if (event is InputEventKey and event.pressed and not event.echo) or (event is InputEventScreenTouch and event.pressed):
+			get_tree().reload_current_scene()
