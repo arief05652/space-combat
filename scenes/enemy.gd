@@ -93,21 +93,10 @@ func die() -> void:
 	Game.add_kill()
 	Sfx.play("boom_s")
 	_drop()
-	_spawn_destruction()
 	queue_free()
 
 
-func _spawn_destruction() -> void:
-	if _kit != "":
-		return
-	var d := AnimatedSprite2D.new()
-	d.sprite_frames = Atlas.strip(EN_DESTR % _ship, _size, _size, DESTR_FRAMES[_size], 14)
-	d.scale = Vector2(_scale, _scale)
-	d.position = position
-	d.z_index = 2
-	d.play()
-	Game.world.add_child(d)
-	d.animation_finished.connect(d.queue_free)
+
 
 
 func _drop() -> void:
