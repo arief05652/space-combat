@@ -14,12 +14,9 @@ const FONT_PNG_CYAN := "res://assets/ui/font_5x7_cyan.png"
 @export var centered := false: set = set_centered
 @export var colour := "white"
 
-var text := "":
-	set(value):
-		if text == value:
-			return
-		text = value
-		_rebuild()
+# Exported so the text written in a .tscn survives the export step (only exported
+# properties are serialised into the packed scene).
+@export var text := "": set = set_text
 
 var font_png := FONT_PNG_WHITE
 
@@ -29,6 +26,13 @@ var _font := {}
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_font = JSON.parse_string(FileAccess.get_file_as_string(FONT_JSON))
+	_rebuild()
+
+
+func set_text(v: String) -> void:
+	if text == v:
+		return
+	text = v
 	_rebuild()
 
 
