@@ -37,7 +37,7 @@ func setup(level: int) -> void:
 	_ship = cfg.ship
 	_size = cfg.size
 	_scale = cfg.scale
-	_base_hp = cfg.base_hp + (level - 1) * 40.0
+	_base_hp = cfg.base_hp + (level - 1) * 60.0
 	hp = _base_hp
 
 	z_index = 1
@@ -83,19 +83,19 @@ func _process(delta: float) -> void:
 	phase_t += delta
 	match phase_state:
 		"idle":
-			if phase_t >= 1.4:
+			if phase_t >= 1.0:
 				phase_state = "telegraph"
 				phase_t = 0.0
 				Sfx.play("warn", 1.5)
 		"telegraph":
-			if phase_t >= 0.8:
+			if phase_t >= 0.6:
 				phase_state = "attack"
 				phase_t = 0.0
 		"attack":
-			if phase_t >= 0.5 and not _fired:
+			if phase_t >= 0.4 and not _fired:
 				_fired = true
 				do_attack()
-			if phase_t >= 1.1:
+			if phase_t >= 0.9:
 				phase_state = "idle"
 				_fired = false
 				phase_t = 0.0

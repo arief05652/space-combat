@@ -7,6 +7,8 @@ const EN_ENGINE := EFLEET + "Engine Effects/PNGs/Nairan - %s - Engine.png"
 const EN_DESTR := EFLEET + "Destruction/PNGs/Nairan - %s -  Destruction.png"
 const EN_BOLT := EFLEET + "Weapon Effects - Projectiles/PNGs/Nairan - Bolt.png"
 const EN_ROCKET := EFLEET + "Weapon Effects - Projectiles/PNGs/Nairan - Rocket.png"
+const ENEMIES_JSON := "res://assets/sprites/enemies.json"
+const ENEMIES_PNG := "res://assets/sprites/enemies.png"
 
 const DESTR_FRAMES := {64: 16, 128: 18}
 
@@ -19,9 +21,11 @@ var base_x := 0.0
 var t := 0.0
 var fire_timer := 0.0
 var _ship := "Scout"
+var _kit := ""
 var _size := 64
 var _scale := 0.55
 var _base: Sprite2D
+var _body: AnimatedSprite2D
 var _engine: AnimatedSprite2D
 var _flash := 0.0
 var _dead := false
@@ -34,7 +38,8 @@ func setup(type: Dictionary, pos: Vector2) -> void:
 	speed = type.speed
 	pattern = type.pattern
 	fire_interval = type.get("fire", 0.0)
-	_ship = type.ship
+	_ship = type.get("ship", "")
+	_kit = type.get("kit", "")
 	_size = type.get("size", 64)
 	_scale = type.get("scale", 0.55)
 	base_x = pos.x
@@ -42,17 +47,25 @@ func setup(type: Dictionary, pos: Vector2) -> void:
 	collision_layer = Game.L_ENEMY
 	collision_mask = Game.L_PBULLET
 
-	_engine = AnimatedSprite2D.new()
-	_engine.sprite_frames = Atlas.strip(EN_ENGINE % _ship, _size, _size, 8, 12)
-	_engine.scale = Vector2(_scale, _scale)
-	_engine.z_index = -1
-	_engine.play()
-	add_child(_engine)
+	if _kit != "":
+		_body = AnimatedSprite2D.new()
+		_body.sprite_frames = Atlas.frames(ENEMIES_JSON, ENEMIES_PNG)
+		_body.animation = _kit + "_idle"
+		_body.scale = Vector2(_scale, _scale)
+		_body.play()
+		add_child(_body)
+	else:
+		_engine = AnimatedSprite2D.new()
+		_engine.sprite_frames = Atlas.strip(EN_ENGINE % _ship, _size, _size, 8, 12)
+		_engine.scale = Vector2(_scale, _scale)
+		_engine.z_index = -1
+		_engine.play()
+		add_child(_engine)
 
-	_base = Sprite2D.new()
-	_base.texture = load(EN_BASE % _ship)
-	_base.scale = Vector2(_scale, _scale)
-	add_child(_base)
+		_base = Sprite2D.new()
+		_base.texture = load(EN_BASE % _ship)
+		_base.scale = Vector2(_scale, _scale)
+		add_child(_base)
 
 	var cs := CollisionShape2D.new()
 	var sh := CircleShape2D.new()
@@ -86,6 +99,8 @@ func die() -> void:
 
 
 func _spawn_destruction() -> void:
+	if _kit != "":
+		return
 	var d := AnimatedSprite2D.new()
 	d.sprite_frames = Atlas.strip(EN_DESTR % _ship, _size, _size, DESTR_FRAMES[_size], 14)
 	d.scale = Vector2(_scale, _scale)
@@ -99,15 +114,15 @@ func _spawn_destruction() -> void:
 func _drop() -> void:
 	var roll := randf()
 	var kind := ""
-	if pattern == "shooter" and roll < 0.5:
+	if pattern == "shooter" and roll < 0.30:
 		kind = "power_up"
-	elif roll < 0.16:
+	elif roll < 0.08:
 		kind = "health"
-	elif roll < 0.30:
+	elif roll < 0.15:
 		kind = "shield"
-	elif roll < 0.38:
+	elif roll < 0.19:
 		kind = "extra_life"
-	elif roll < 0.52:
+	elif roll < 0.26:
 		kind = "rapid_fire"
 	if kind != "":
 		Game.spawn_pickup(kind, position)
@@ -154,9 +169,15 @@ func _process(delta: float) -> void:
 
 	if _flash > 0.0:
 		_flash -= delta
-		_base.modulate = Color(1, 0.4, 0.4)
+		if _kit != "":
+			_body.modulate = Color(1, 0.4, 0.4)
+		else:
+			_base.modulate = Color(1, 0.4, 0.4)
 	else:
-		_base.modulate = Color(1, 1, 1)
+		if _kit != "":
+			_body.modulate = Color(1, 1, 1)
+		else:
+			_base.modulate = Color(1, 1, 1)
 
 	if position.y > ss.y + 80:
 		queue_free()

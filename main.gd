@@ -13,6 +13,13 @@ const ENEMY := {
 	"wasp": {"ship": "Fighter", "hp": 1, "score": 150, "speed": 260, "pattern": "dive", "size": 64, "scale": 0.55},
 	"bomber": {"ship": "Bomber", "hp": 5, "score": 400, "speed": 90, "pattern": "shooter", "fire": 2.2, "size": 64, "scale": 0.55},
 	"carrier": {"ship": "Frigate", "hp": 8, "score": 600, "speed": 70, "pattern": "shooter", "fire": 2.6, "size": 64, "scale": 0.55},
+	# Kit enemies from enemies.png for variety (idle animation from the atlas).
+	"drone": {"kit": "scout_drone", "hp": 1, "score": 90, "speed": 240, "pattern": "straight", "size": 32, "scale": 1.05},
+	"ram": {"kit": "ram", "hp": 3, "score": 200, "speed": 280, "pattern": "dive", "size": 32, "scale": 1.05},
+	"shuriken": {"kit": "shuriken", "hp": 1, "score": 120, "speed": 320, "pattern": "sine", "size": 32, "scale": 1.0},
+	"watcher": {"kit": "watcher", "hp": 2, "score": 160, "speed": 150, "pattern": "sine", "size": 32, "scale": 1.05},
+	"gunner": {"kit": "gun_pod", "hp": 4, "score": 300, "speed": 120, "pattern": "shooter", "fire": 2.0, "size": 32, "scale": 1.1},
+	"corvette": {"kit": "corvette", "hp": 6, "score": 500, "speed": 100, "pattern": "shooter", "fire": 2.4, "size": 32, "scale": 1.15},
 }
 
 var hud: Hud
@@ -69,9 +76,11 @@ func _rebuild_background() -> void:
 	if m.planet != "":
 		var planet := AnimatedSprite2D.new()
 		planet.sprite_frames = Atlas.strip(m.planet, 96, 96, Maps.PLANET_FRAMES, 6)
-		planet.scale = Vector2(1.5, 1.5)
+		planet.scale = Vector2(1.3, 1.3)
 		planet.position = Vector2(get_viewport_rect().size.x / 2.0, 130)
 		planet.z_index = 0
+		# dark, blue-grey tint = reads as a planet very far behind the ship
+		planet.modulate = Color(0.38, 0.38, 0.48)
 		planet.play()
 		add_child(planet)
 	# drifting asteroid decor (background only)
@@ -107,28 +116,30 @@ func _start_stage() -> void:
 # Higher level = more waves + more enemies per wave (longer, harder stage).
 func _build_waves(level: int) -> Array:
 	var waves: Array = []
-	var wave_count := 2 + level
+	var wave_count := 3 + level
 	for w in range(wave_count):
 		var wave: Array = []
-		var n := 3 + level + w
+		var n := 4 + level + w
 		var t := 0.0
 		for i in range(n):
 			wave.append([t, _pick_enemy(level), randf_range(0.12, 0.88)])
-			t += randf_range(0.35, 0.7)
+			t += randf_range(0.3, 0.6)
 		waves.append(wave)
 	return waves
 
 
 func _pick_enemy(level: int) -> String:
 	var pool: Array
-	if level >= 4:
-		pool = ["scout", "raider", "bomber", "carrier", "wasp"]
+	if level >= 5:
+		pool = ["scout", "raider", "bomber", "carrier", "wasp", "drone", "gunner", "corvette", "shuriken", "ram", "watcher"]
+	elif level >= 4:
+		pool = ["scout", "raider", "bomber", "wasp", "drone", "shuriken", "gunner", "watcher", "ram"]
 	elif level >= 3:
-		pool = ["scout", "raider", "bomber", "wasp"]
+		pool = ["scout", "raider", "bomber", "wasp", "drone", "shuriken", "ram", "gunner"]
 	elif level >= 2:
-		pool = ["scout", "raider", "wasp"]
+		pool = ["scout", "raider", "wasp", "drone", "ram", "shuriken"]
 	else:
-		pool = ["scout", "wasp"]
+		pool = ["scout", "wasp", "drone", "ram"]
 	return pool[randi() % pool.size()]
 
 
@@ -172,8 +183,8 @@ func _spawn_enemy(item: Array) -> void:
 	var ss := get_viewport_rect().size
 	var type: Dictionary = ENEMY[item[1]].duplicate()
 	var l := Game.level
-	type.hp = maxi(1, int(type.hp * (1.0 + (l - 1) * 0.15)))
-	type.speed = type.speed * (1.0 + (l - 1) * 0.04)
+	type.hp = maxi(1, int(type.hp * (1.0 + (l - 1) * 0.20)))
+	type.speed = type.speed * (1.0 + (l - 1) * 0.05)
 	var pos := Vector2(ss.x * item[2] + randf_range(-14.0, 14.0), -32)
 	Game.spawn_enemy(type, pos)
 
