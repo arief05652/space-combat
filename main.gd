@@ -231,21 +231,6 @@ func _on_boss_cleared() -> void:
 		player._respawn()
 
 
-func restart() -> void:
-	_clear_transients()
-	if is_instance_valid(player):
-		player.queue_free()
-	_asteroid_timer = 0.0
-	hud.show_boss(false)
-	_spawn_player()
-	Game.reset()
-	_rebuild_background()
-	_start_stage()
-
-
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause") and Game.state in [Game.State.PLAY, Game.State.PAUSED]:
 		Game.toggle_pause()
-	elif Game.state in [Game.State.OVER, Game.State.WIN]:
-		if (event is InputEventKey and event.pressed) or (event is InputEventScreenTouch and event.pressed):
-			restart()
