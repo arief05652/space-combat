@@ -33,7 +33,11 @@ region = Rect2(356, 86, 20, 20)
 layer = 10
 script = ExtResource("1_hud")
 
-[node name="Score" type="Control" parent="."]
+[node name="Safe" type="Control" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Score" type="Control" parent="Safe"]
 script = ExtResource("3_pt")
 offset_left = 8.0
 offset_top = 8.0
@@ -42,7 +46,7 @@ offset_bottom = 24.0
 text = "SCORE 0"
 colour = "gold"
 
-[node name="Hi" type="Control" parent="."]
+[node name="Hi" type="Control" parent="Safe"]
 script = ExtResource("3_pt")
 offset_left = 8.0
 offset_top = 26.0
@@ -50,7 +54,7 @@ offset_right = 160.0
 offset_bottom = 40.0
 text = "HI 0"
 
-[node name="Lives" type="Control" parent="."]
+[node name="Lives" type="Control" parent="Safe"]
 script = ExtResource("3_pt")
 offset_left = 8.0
 offset_top = 44.0
@@ -59,7 +63,7 @@ offset_bottom = 58.0
 text = "LIVES 3"
 colour = "cyan"
 
-[node name="HpBarBg" type="NinePatchRect" parent="."]
+[node name="HpBarBg" type="NinePatchRect" parent="Safe"]
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 8.0
@@ -72,7 +76,7 @@ patch_margin_top = 2
 patch_margin_right = 2
 patch_margin_bottom = 2
 
-[node name="HpBar" type="TextureRect" parent="."]
+[node name="HpBar" type="TextureRect" parent="Safe"]
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 11.0
@@ -82,7 +86,7 @@ offset_bottom = -10.0
 texture = SubResource("A_hp")
 stretch_mode = 1
 
-[node name="ShieldBarBg" type="NinePatchRect" parent="."]
+[node name="ShieldBarBg" type="NinePatchRect" parent="Safe"]
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 8.0
@@ -95,7 +99,7 @@ patch_margin_top = 2
 patch_margin_right = 2
 patch_margin_bottom = 2
 
-[node name="ShieldBar" type="TextureRect" parent="."]
+[node name="ShieldBar" type="TextureRect" parent="Safe"]
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 11.0
@@ -105,7 +109,7 @@ offset_bottom = -2.0
 texture = SubResource("A_shield")
 stretch_mode = 1
 
-[node name="BossBarBg" type="NinePatchRect" parent="."]
+[node name="BossBarBg" type="NinePatchRect" parent="Safe"]
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -122.0
@@ -118,7 +122,7 @@ patch_margin_top = 2
 patch_margin_right = 2
 patch_margin_bottom = 2
 
-[node name="BossBar" type="TextureRect" parent="."]
+[node name="BossBar" type="TextureRect" parent="Safe"]
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -118.0
@@ -157,7 +161,7 @@ offset_bottom = 100.0
 centered = true
 glyph_scale = 1.5
 
-[node name="PauseBtn" type="TextureButton" parent="."]
+[node name="PauseBtn" type="TextureButton" parent="Safe"]
 anchor_left = 1.0
 anchor_right = 1.0
 offset_left = -34.0
@@ -167,7 +171,7 @@ offset_bottom = 34.0
 texture_normal = SubResource("A_pause_n")
 texture_pressed = SubResource("A_pause_p")
 
-[node name="LevelText" type="Control" parent="."]
+[node name="LevelText" type="Control" parent="Safe"]
 script = ExtResource("3_pt")
 offset_left = 8.0
 offset_top = 62.0

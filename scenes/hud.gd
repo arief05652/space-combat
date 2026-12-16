@@ -3,35 +3,52 @@ extends CanvasLayer
 ## Heads-up display. Layout lives in scenes/hud.tscn (edit in the editor);
 ## this script only wires nodes and reacts to Game signals.
 
-@onready var score: PixelText = $Score
-@onready var hi: PixelText = $Hi
-@onready var lives: PixelText = $Lives
-@onready var hp_bar: TextureRect = $HpBar
-@onready var shield_bar: TextureRect = $ShieldBar
-@onready var boss_bar: TextureRect = $BossBar
+@onready var score: PixelText = $Safe/Score
+@onready var hi: PixelText = $Safe/Hi
+@onready var lives: PixelText = $Safe/Lives
+@onready var hp_bar: TextureRect = $Safe/HpBar
+@onready var shield_bar: TextureRect = $Safe/ShieldBar
+@onready var boss_bar: TextureRect = $Safe/BossBar
 
 # Fill geometry (matches hud.tscn inner rects).
 const HP_LEFT := 11.0
 const HP_WIDTH := 114.0
 const BOSS_LEFT := -118.0
 const BOSS_WIDTH := 236.0
-@onready var boss_bg: NinePatchRect = $BossBarBg
+@onready var boss_bg: NinePatchRect = $Safe/BossBarBg
 @onready var overlay: ColorRect = $Overlay
 @onready var banner: TextureRect = $Banner
 @onready var banner_text: PixelText = $BannerText
-@onready var pause_btn: TextureButton = $PauseBtn
-@onready var level_text: PixelText = $LevelText
+@onready var pause_btn: TextureButton = $Safe/PauseBtn
+@onready var level_text: PixelText = $Safe/LevelText
 @onready var retry_btn: TextureButton = $RetryBtn
 @onready var menu_btn: TextureButton = $MenuBtn
 @onready var transition: ColorRect = $Transition
 @onready var transition_text: PixelText = $TransitionText
+@onready var safe: Control = $Safe
+
+# Padding kept clear of the screen edges (notch, gesture bar, thumbs).
+const PAD_X := 12.0
+const PAD_BOTTOM := 12.0
+const MIN_TOP := 24.0
+const MIN_BOTTOM := 20.0
 
 var _banner_timer := 0.0
+
+
+func _fit_safe() -> void:
+	var i := ScreenFit.insets(get_viewport().get_visible_rect().size)
+	safe.offset_left = i.x + PAD_X
+	safe.offset_top = maxf(i.y, MIN_TOP)
+	safe.offset_right = -(i.z + PAD_X)
+	safe.offset_bottom = -(maxf(i.w, MIN_BOTTOM) + PAD_BOTTOM)
 
 
 func _ready() -> void:
 	layer = 10
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_fit_safe()
+	get_viewport().size_changed.connect(_fit_safe)
 	pause_btn.pressed.connect(Game.toggle_pause)
 	retry_btn.texture_normal = Atlas.tex(Atlas.UI_JSON, Atlas.UI_PNG, "ion_btn_retry_normal")
 	retry_btn.texture_pressed = Atlas.tex(Atlas.UI_JSON, Atlas.UI_PNG, "ion_btn_retry_pressed")

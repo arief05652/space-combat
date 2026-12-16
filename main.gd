@@ -40,7 +40,7 @@ func _ready() -> void:
 	Game.world = self
 	var base := ColorRect.new()
 	base.color = Color(0.02, 0.02, 0.06)
-	base.size = get_viewport_rect().size
+	base.set_anchors_preset(Control.PRESET_FULL_RECT)
 	base.z_index = -100
 	base.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(base)
@@ -51,7 +51,24 @@ func _ready() -> void:
 	Game.reset()
 	_start_stage()
 	Game.boss_cleared.connect(_on_boss_cleared)
-	get_viewport().size_changed.connect(queue_redraw)
+	get_viewport().size_changed.connect(_rebuild_background)
+
+
+# One parallax layer sized to the real viewport, so no gaps on any screen.
+func _bg_layer(path: String, speed: float, z: int, alpha: float) -> Array:
+	var ss := get_viewport_rect().size
+	var s := Sprite2D.new()
+	s.texture = load(path)
+	s.centered = false
+	s.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	s.region_enabled = true
+	var th := float(s.texture.get_height())
+	s.region_rect = Rect2(0, 0, ss.x, ss.y + th)
+	s.position = Vector2(0, 0)
+	s.z_index = z
+	s.modulate.a = alpha
+	add_child(s)
+	return [s, speed, th]
 
 
 func _rebuild_background() -> void:
@@ -65,16 +82,10 @@ func _rebuild_background() -> void:
 	var zone: String = m.zone
 	var names: Array = Maps.ZONE_LAYERS[zone]
 	for i in names.size():
-		var s := Sprite2D.new()
-		s.texture = load("res://assets/backgrounds/%s/%s.png" % [zone, names[i]])
-		s.centered = false
-		s.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-		s.region_enabled = true
-		s.region_rect = Rect2(0, 0, 320, 1024)
-		s.position = Vector2(0, -512)
-		s.z_index = -90 + i  # background stays behind gameplay
-		add_child(s)
-		_layers.append([s, Maps.LAYER_SPEEDS[i]])
+		_layers.append(_bg_layer("res://assets/backgrounds/%s/%s.png" % [zone, names[i]], Maps.LAYER_SPEEDS[i], -90 + i, 1.0))
+	# the same nebula drawn over the ships: they slip under the cloud, then out of it
+	if "nebula" in names:
+		_layers.append(_bg_layer("res://assets/backgrounds/%s/nebula.png" % zone, 80.0, 8, 0.8))
 	# distant animated planet decor (z 0, under player z 0 added later)
 	if m.planet != "":
 		var planet := AnimatedSprite2D.new()
@@ -150,7 +161,7 @@ func _process(delta: float) -> void:
 	for l in _layers:
 		l[0].position.y += l[1] * delta
 		if l[0].position.y > 0.0:
-			l[0].position.y -= 512.0
+			l[0].position.y -= l[2]
 
 	var ss := get_viewport_rect().size
 	for d in _decor:
