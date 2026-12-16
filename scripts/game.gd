@@ -142,7 +142,11 @@ func apply_pickup(kind: String) -> void:
 		return
 	match kind:
 		"health":
-			set_health(health + 1)
+			# Full health turns the medkit into an extra life.
+			if health >= max_health:
+				add_life()
+			else:
+				set_health(health + 1)
 			Sfx.play("pickup")
 		"shield":
 			set_shield(shield + 1)
