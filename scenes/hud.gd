@@ -22,6 +22,7 @@ var _banner_timer := 0.0
 
 func _ready() -> void:
 	layer = 10
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	pause_btn.pressed.connect(Game.toggle_pause)
 	retry_btn.texture_normal = Atlas.tex(Atlas.UI_JSON, Atlas.UI_PNG, "ion_btn_retry_normal")
 	retry_btn.texture_pressed = Atlas.tex(Atlas.UI_JSON, Atlas.UI_PNG, "ion_btn_retry_pressed")
@@ -96,26 +97,25 @@ func _on_level(n: int) -> void:
 func show_pause(show: bool) -> void:
 	overlay.visible = show
 	banner.visible = show
-	banner_text.visible = show
+	banner_text.visible = false
 	retry_btn.visible = false
 	menu_btn.visible = false
 	if show:
 		banner.texture = Atlas.tex(Atlas.UI_JSON, Atlas.UI_PNG, "banner_paused")
-		banner_text.text = "PAUSED"
-		banner_text.set_font_colour("white")
-		banner_text.queue_redraw()
+		pause_btn.texture_normal = Atlas.tex(Atlas.UI_JSON, Atlas.UI_PNG, "ion_iconbtn_play_normal")
+		pause_btn.texture_pressed = Atlas.tex(Atlas.UI_JSON, Atlas.UI_PNG, "ion_iconbtn_play_pressed")
+	else:
+		pause_btn.texture_normal = Atlas.tex(Atlas.UI_JSON, Atlas.UI_PNG, "ion_iconbtn_pause_normal")
+		pause_btn.texture_pressed = Atlas.tex(Atlas.UI_JSON, Atlas.UI_PNG, "ion_iconbtn_pause_pressed")
 
 
-func show_end(banner_frame: String, text: String) -> void:
+func show_end(banner_frame: String, _text: String) -> void:
 	overlay.show()
 	banner.show()
-	banner_text.show()
+	banner_text.visible = false
 	retry_btn.show()
 	menu_btn.show()
 	banner.texture = Atlas.tex(Atlas.UI_JSON, Atlas.UI_PNG, banner_frame)
-	banner_text.text = text
-	banner_text.set_font_colour("white")
-	banner_text.queue_redraw()
 
 
 func show_banner(banner_frame: String, text: String, col: String) -> void:
@@ -126,7 +126,7 @@ func show_banner(banner_frame: String, text: String, col: String) -> void:
 	banner_text.set_font_colour(col)
 	banner_text.show()
 	banner_text.queue_redraw()
-	_banner_timer = 1.6
+	_banner_timer = 2.5
 
 
 func _process(delta: float) -> void:

@@ -48,7 +48,6 @@ func _background(s: Vector2) -> void:
 		sp.region_enabled = true
 		sp.region_rect = Rect2(0, 0, region_w, 360)
 		sp.scale = Vector2(scale, scale)
-		sp.z_index = -1
 		add_child(sp)
 		_layers.append([sp, region_w, pair[1]])
 
@@ -57,7 +56,6 @@ func _background(s: Vector2) -> void:
 	planet.sprite_frames = Atlas.strip(PLANET, 96, 96, 77, 6)
 	planet.scale = Vector2(2.2, 2.2)
 	planet.position = Vector2(get_viewport_rect().size.x / 2.0, 140)
-	planet.z_index = -1
 	planet.play()
 	add_child(planet)
 
@@ -68,7 +66,6 @@ func _background(s: Vector2) -> void:
 		ast.scale = Vector2(0.3, 0.3)
 		ast.position = Vector2(randf_range(20, s.x - 20), randf_range(s.y * 0.5, s.y + 60))
 		ast.rotation = randf_range(-3.14, 3.14)
-		ast.z_index = -1
 		add_child(ast)
 		_asteroids.append([ast, randf_range(4, 9)])
 
