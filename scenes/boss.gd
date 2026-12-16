@@ -102,7 +102,7 @@ func _process(delta: float) -> void:
 
 	if _flash > 0.0:
 		_flash -= delta
-		_base.modulate = Color(1, 0.4, 0.4)
+		_base.modulate = Color(3, 3, 3)  # white overbright = clear hit flash
 	else:
 		_base.modulate = Color(1, 1, 1)
 
@@ -137,7 +137,7 @@ func take_damage(dmg: int) -> void:
 	if _dead:
 		return
 	hp -= dmg
-	_flash = 0.06
+	_flash = 0.08
 	Game.boss_damaged.emit(hp / _base_hp)
 	if phase < 3 and hp <= _base_hp * (3 - phase) / 3.0:
 		phase += 1

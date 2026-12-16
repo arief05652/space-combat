@@ -92,6 +92,7 @@ func die() -> void:
 	Game.add_score(score_value)
 	Game.add_kill()
 	Sfx.play("boom_s")
+	Game.spawn_explosion("explosion_fire_m", position, 0.5)
 	_drop()
 	queue_free()
 
