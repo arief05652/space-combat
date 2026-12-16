@@ -56,10 +56,8 @@ func setup() -> void:
 	cs.shape = sh
 	add_child(cs)
 	area_entered.connect(_on_area_entered)
-	Game.health_changed.connect(_update_hull)
 	Game.level_changed.connect(_on_level_changed)
 	tree_exiting.connect(func() -> void:
-		Game.health_changed.disconnect(_update_hull)
 		Game.level_changed.disconnect(_on_level_changed)
 	)
 	reset_health()
@@ -86,36 +84,27 @@ func _build_foozle() -> void:
 	add_child(_shield)
 
 	_apply_tiers()
-	_update_hull(Game.health)
 
 
-func _engine_tier_of() -> int:
-	return int(((Game.level - 1) / 2)) % ENGINE_ORDER.size()
-
-
-func _weapon_tier_of() -> int:
-	return int(((Game.level - 1) / 3)) % WEAPON_ORDER.size()
-
-
-func _shield_tier_of() -> int:
-	return mini(int((Game.level - 1) / 4), SHIELD_ORDER.size() - 1)
+# Tier 0..3 (cap at 4th). Ties hull (damage-state), engine, weapon and shield together.
+func _tier() -> int:
+	return mini(Game.level - 1, 3)
 
 
 func _apply_tiers() -> void:
-	var et := _engine_tier_of()
-	var wt := _weapon_tier_of()
-	var st := _shield_tier_of()
-	var engine_changed := et != _engine_tier
-	var weapon_changed := wt != _weapon_tier
-	_engine_tier = et
-	_weapon_tier = wt
-	_shield_tier = st
+	var tier := _tier()
+	var engine_changed := tier != _engine_tier
+	var weapon_changed := tier != _weapon_tier
+	_engine_tier = tier
+	_weapon_tier = tier
+	_shield_tier = tier
+	_hull.texture = _hull_tex[HULL_TEXTURES[tier]]
 	if engine_changed:
-		var e: String = ENGINE_ORDER[et]
+		var e: String = ENGINE_ORDER[tier]
 		_engine_fx.sprite_frames = Atlas.strip(FOZ_ENGINE % e, 48, 48, ENGINE_FRAMES[e], 12)
 		_engine_fx.play("default")
 	if weapon_changed:
-		var w: String = WEAPON_ORDER[wt]
+		var w: String = WEAPON_ORDER[tier]
 		_weapon.sprite_frames = Atlas.strip(FOZ_WEAPON % w, 48, 48, WEAPON_FRAMES[w], 12)
 		_weapon.stop()
 		_weapon.frame = 0
@@ -129,18 +118,6 @@ func _apply_shield() -> void:
 		var s: String = SHIELD_ORDER[_shield_tier]
 		_shield.sprite_frames = Atlas.strip(FOZ_SHIELD % s, 64, 64, SHIELD_FRAMES[s], 8)
 		_shield.play("default")
-
-
-func _update_hull(_hp: int) -> void:
-	var r := float(Game.health) / float(Game.max_health)
-	var idx := 0
-	if r <= 0.0:
-		idx = 3
-	elif r < 0.34:
-		idx = 2
-	elif r < 0.67:
-		idx = 1
-	_hull.texture = _hull_tex[HULL_TEXTURES[idx]]
 
 
 func _on_level_changed(_level: int) -> void:

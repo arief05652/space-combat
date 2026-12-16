@@ -52,5 +52,4 @@ func _on_area_entered(area: Area2D) -> void:
 	else:
 		if area.has_method("take_damage") and area.is_in_group("enemies"):
 			area.take_damage(damage)
-			Game.spawn_explosion("impact_spark_burst_cyan", position, 0.6)
 			queue_free()

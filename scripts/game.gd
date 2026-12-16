@@ -12,7 +12,7 @@ signal boss_damaged(ratio: float)
 signal boss_cleared
 signal level_changed(level: int)
 
-enum State { READY, PLAY, PAUSED, OVER, WIN }
+enum State { READY, PLAY, PAUSED, TRANSITION, OVER, WIN }
 
 const L_PLAYER := 1
 const L_ENEMY := 2
@@ -101,10 +101,11 @@ func add_score(n: int) -> void:
 
 func add_kill() -> void:
 	kills += 1
-	var new_level := 1 + int(kills / 8)
-	if new_level != level:
-		level = new_level
-		level_changed.emit(level)
+
+
+func set_level(n: int) -> void:
+	level = maxi(1, n)
+	level_changed.emit(level)
 
 
 func add_life() -> void:
@@ -192,7 +193,7 @@ func spawn_enemy(type: Dictionary, pos: Vector2) -> void:
 	e.setup(type, pos)
 
 
-func spawn_boss() -> void:
+func spawn_boss(level: int) -> void:
 	var b := BossScene.instantiate()
 	world.add_child(b)
-	b.setup()
+	b.setup(level)

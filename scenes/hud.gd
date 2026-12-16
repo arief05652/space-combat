@@ -16,6 +16,8 @@ extends CanvasLayer
 @onready var level_text: PixelText = $LevelText
 @onready var retry_btn: TextureButton = $RetryBtn
 @onready var menu_btn: TextureButton = $MenuBtn
+@onready var transition: ColorRect = $Transition
+@onready var transition_text: PixelText = $TransitionText
 
 var _banner_timer := 0.0
 
@@ -116,6 +118,25 @@ func show_end(banner_frame: String, _text: String) -> void:
 	retry_btn.show()
 	menu_btn.show()
 	banner.texture = Atlas.tex(Atlas.UI_JSON, Atlas.UI_PNG, banner_frame)
+
+
+func show_stage_transition(text: String) -> void:
+	transition.color.a = 0.0
+	transition.show()
+	transition_text.text = text
+	transition_text.set_font_colour("gold")
+	transition_text.show()
+	transition_text.queue_redraw()
+	var t := create_tween()
+	t.tween_property(transition, "color:a", 0.85, 0.5)
+
+
+func hide_stage_transition() -> void:
+	var t := create_tween()
+	t.tween_property(transition, "color:a", 0.0, 0.4)
+	t.tween_callback(func() -> void:
+		transition.hide()
+		transition_text.hide())
 
 
 func show_banner(banner_frame: String, text: String, col: String) -> void:

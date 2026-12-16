@@ -1,10 +1,19 @@
 extends Node2D
-## Game root: parallax background, wave spawner, boss trigger, restart flow.
+## Game root: cycling parallax background, procedural stage waves, boss, stage transition.
 
 const PlayerScene := preload("res://scenes/player.tscn")
 const HudScene := preload("res://scenes/hud.tscn")
 const AsteroidScene := preload("res://scenes/asteroid.tscn")
-const BG := "res://assets/backgrounds/nebula_rim/%s.png"
+
+# Map zones cycle each stage so the background never gets boring.
+const ZONE_ORDER := ["nebula_rim", "gas_giant", "asteroid_belt", "dead_station"]
+const ZONE_LAYERS := {
+	"nebula_rim": ["stars_far", "nebula", "stars_near", "dust"],
+	"gas_giant": ["stars_far", "nebula", "stars_near", "dust"],
+	"asteroid_belt": ["stars_far", "nebula", "stars_near", "asteroid_silhouettes"],
+	"dead_station": ["stars_far", "nebula", "stars_near", "structure"],
+}
+const LAYER_SPEEDS := [12.0, 26.0, 48.0, 110.0]
 
 const ENEMY := {
 	"scout": {"ship": "Scout", "hp": 1, "score": 100, "speed": 200, "pattern": "straight", "size": 64, "scale": 0.55},
@@ -14,36 +23,10 @@ const ENEMY := {
 	"carrier": {"ship": "Frigate", "hp": 8, "score": 600, "speed": 70, "pattern": "shooter", "fire": 2.6, "size": 64, "scale": 0.55},
 }
 
-# Each wave: [delay_from_wave_start, enemy_key, x_fraction]
-const WAVES := [
-	[
-		[0.0, "scout", 0.2], [0.0, "scout", 0.5], [0.0, "scout", 0.8],
-		[0.6, "scout", 0.35], [0.6, "scout", 0.65],
-	],
-	[
-		[0.0, "raider", 0.3], [0.4, "raider", 0.7], [0.8, "raider", 0.15],
-		[1.2, "wasp", 0.5], [1.2, "wasp", 0.62], [1.6, "wasp", 0.25], [2.0, "raider", 0.5],
-	],
-	[
-		[0.0, "bomber", 0.5], [1.0, "scout", 0.1], [1.0, "scout", 0.9],
-		[1.6, "bomber", 0.2], [2.2, "scout", 0.4], [2.2, "scout", 0.6],
-		[2.8, "wasp", 0.5], [3.2, "bomber", 0.8],
-	],
-	[
-		[0.0, "raider", 0.25], [0.5, "carrier", 0.5], [1.0, "raider", 0.75],
-		[1.8, "wasp", 0.15], [1.8, "wasp", 0.85], [2.4, "carrier", 0.3],
-		[3.0, "raider", 0.5], [3.4, "wasp", 0.6],
-	],
-	[
-		[0.0, "bomber", 0.3], [0.5, "bomber", 0.7], [1.0, "scout", 0.2], [1.0, "scout", 0.8],
-		[1.5, "carrier", 0.5], [2.2, "raider", 0.4], [2.2, "raider", 0.6],
-		[2.8, "bomber", 0.2], [3.2, "scout", 0.5], [3.6, "wasp", 0.3], [4.0, "bomber", 0.8],
-	],
-]
-
 var hud: Hud
 var player: Node2D
 var _layers: Array = []
+var _waves: Array = []
 var wi := 0
 var spawned := 0
 var wtime := 0.0
@@ -54,12 +37,13 @@ const ASTEROID_INTERVAL := 2.2
 
 func _ready() -> void:
 	Game.world = self
-	_build_background()
 	hud = HudScene.instantiate()
 	add_child(hud)
 	_spawn_player()
 	Game.reset()
-	Game.wave_changed.emit(1)
+	_rebuild_background()
+	_start_stage()
+	Game.boss_cleared.connect(_on_boss_cleared)
 	get_viewport().size_changed.connect(queue_redraw)
 
 
@@ -67,10 +51,15 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, get_viewport_rect().size), Color(0.02, 0.02, 0.06))
 
 
-func _build_background() -> void:
-	for pair in [["stars_far", 12.0], ["nebula", 26.0], ["stars_near", 48.0], ["dust", 110.0]]:
+func _rebuild_background() -> void:
+	for l in _layers:
+		l[0].queue_free()
+	_layers.clear()
+	var zone: String = ZONE_ORDER[(Game.level - 1) % ZONE_ORDER.size()]
+	var names: Array = ZONE_LAYERS[zone]
+	for i in names.size():
 		var s := Sprite2D.new()
-		s.texture = load(BG % pair[0])
+		s.texture = load("res://assets/backgrounds/%s/%s.png" % [zone, names[i]])
 		s.centered = false
 		s.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 		s.region_enabled = true
@@ -78,13 +67,50 @@ func _build_background() -> void:
 		s.position = Vector2(0, -512)
 		s.z_index = _layers.size() + 1
 		add_child(s)
-		_layers.append([s, pair[1]])
+		_layers.append([s, LAYER_SPEEDS[i]])
 
 
 func _spawn_player() -> void:
 	player = PlayerScene.instantiate()
 	add_child(player)
 	player.setup()
+
+
+func _start_stage() -> void:
+	_waves = _build_waves(Game.level)
+	wi = 0
+	spawned = 0
+	wtime = 0.0
+	_boss_spawned = false
+	Game.wave_changed.emit(1)
+
+
+# Higher level = more waves + more enemies per wave (longer, harder stage).
+func _build_waves(level: int) -> Array:
+	var waves: Array = []
+	var wave_count := 2 + level
+	for w in range(wave_count):
+		var wave: Array = []
+		var n := 3 + level + w
+		var t := 0.0
+		for i in range(n):
+			wave.append([t, _pick_enemy(level), randf_range(0.12, 0.88)])
+			t += randf_range(0.35, 0.7)
+		waves.append(wave)
+	return waves
+
+
+func _pick_enemy(level: int) -> String:
+	var pool: Array
+	if level >= 4:
+		pool = ["scout", "raider", "bomber", "carrier", "wasp"]
+	elif level >= 3:
+		pool = ["scout", "raider", "bomber", "wasp"]
+	elif level >= 2:
+		pool = ["scout", "raider", "wasp"]
+	else:
+		pool = ["scout", "wasp"]
+	return pool[randi() % pool.size()]
 
 
 func _process(delta: float) -> void:
@@ -96,8 +122,8 @@ func _process(delta: float) -> void:
 	if Game.state != Game.State.PLAY or _boss_spawned:
 		return
 	wtime += delta
-	if wi < WAVES.size():
-		var w: Array = WAVES[wi]
+	if wi < _waves.size():
+		var w: Array = _waves[wi]
 		while spawned < w.size() and w[spawned][0] <= wtime:
 			_spawn_enemy(w[spawned])
 			spawned += 1
@@ -105,9 +131,9 @@ func _process(delta: float) -> void:
 			wi += 1
 			spawned = 0
 			wtime = 0.0
-			if wi >= WAVES.size():
+			if wi >= _waves.size():
 				_boss_spawned = true
-				Game.spawn_boss()
+				Game.spawn_boss(Game.level)
 			else:
 				Game.wave_changed.emit(wi + 1)
 
@@ -119,7 +145,10 @@ func _process(delta: float) -> void:
 
 func _spawn_enemy(item: Array) -> void:
 	var ss := get_viewport_rect().size
-	var type: Dictionary = ENEMY[item[1]]
+	var type: Dictionary = ENEMY[item[1]].duplicate()
+	var l := Game.level
+	type.hp = maxi(1, int(type.hp * (1.0 + (l - 1) * 0.15)))
+	type.speed = type.speed * (1.0 + (l - 1) * 0.04)
 	var pos := Vector2(ss.x * item[2] + randf_range(-14.0, 14.0), -32)
 	Game.spawn_enemy(type, pos)
 
@@ -135,19 +164,40 @@ func _spawn_asteroid() -> void:
 	)
 
 
+# Boss died: ship to top-center, darken, show LEVEL N, change map, then resume.
+func _on_boss_cleared() -> void:
+	Game.set_state(Game.State.TRANSITION)
+	var ss := get_viewport_rect().size
+	var t1 := create_tween()
+	t1.tween_property(player, "position", Vector2(ss.x / 2.0, 90.0), 1.0)
+	t1.tween_callback(func() -> void: player.rotation = 0.0)
+	await t1.finished
+	hud.show_stage_transition("LEVEL %d" % (Game.level + 1))
+	await get_tree().create_timer(1.6).timeout
+	Game.set_level(Game.level + 1)
+	_rebuild_background()
+	_start_stage()
+	var t2 := create_tween()
+	t2.tween_property(player, "position", Vector2(ss.x / 2.0, ss.y - 60.0), 0.9)
+	await t2.finished
+	hud.hide_stage_transition()
+	Game.set_state(Game.State.PLAY)
+	if is_instance_valid(player) and not player.visible:
+		player._respawn()
+
+
 func restart() -> void:
 	for g in ["enemies", "enemy_bullet", "player_bullet", "pickup"]:
 		for n in get_tree().get_nodes_in_group(g):
 			n.queue_free()
-	wi = 0
-	spawned = 0
-	wtime = 0.0
-	_boss_spawned = false
+	if is_instance_valid(player):
+		player.queue_free()
 	_asteroid_timer = 0.0
 	hud.show_boss(false)
 	_spawn_player()
 	Game.reset()
-	Game.wave_changed.emit(1)
+	_rebuild_background()
+	_start_stage()
 
 
 func _unhandled_input(event: InputEvent) -> void:

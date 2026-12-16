@@ -34,5 +34,4 @@ func _process(delta: float) -> void:
 func _on_area_entered(area: Area2D) -> void:
 	if area.is_in_group("player"):
 		Game.apply_pickup(kind)
-		Game.spawn_explosion("impact_spark_burst_cyan", position, 0.5)
 		queue_free()
