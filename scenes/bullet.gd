@@ -23,7 +23,10 @@ func setup_frames(frames: SpriteFrames, anim: String, pos: Vector2, dir: Vector2
 	if frames.has_animation(anim):
 		s.animation = anim
 	s.scale = Vector2(scale_mul, scale_mul)
-	s.play()
+	# Static first frame: projectiles like "Big Space Gun" loop an expanding blast
+	# that reads as an explosion; a single compact frame is cleaner.
+	s.frame = 0
+	s.stop()
 	add_child(s)
 	var cs := CollisionShape2D.new()
 	var sh := CircleShape2D.new()
