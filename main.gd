@@ -3,14 +3,15 @@ extends Node2D
 
 const PlayerScene := preload("res://scenes/player.tscn")
 const HudScene := preload("res://scenes/hud.tscn")
+const AsteroidScene := preload("res://scenes/asteroid.tscn")
 const BG := "res://assets/backgrounds/nebula_rim/%s.png"
 
 const ENEMY := {
-	"scout": {"anim": "scout_drone", "hp": 1, "score": 100, "speed": 200, "pattern": "straight"},
-	"raider": {"anim": "raider", "hp": 2, "score": 200, "speed": 140, "pattern": "sine"},
-	"wasp": {"anim": "wasp", "hp": 1, "score": 150, "speed": 260, "pattern": "dive"},
-	"bomber": {"anim": "bomber", "hp": 4, "score": 400, "speed": 85, "pattern": "shooter", "fire": 2.2},
-	"carrier": {"anim": "carrier", "hp": 6, "score": 600, "speed": 70, "pattern": "shooter", "fire": 3.0},
+	"scout": {"ship": "Scout", "hp": 1, "score": 100, "speed": 200, "pattern": "straight", "size": 64, "scale": 0.55},
+	"raider": {"ship": "Fighter", "hp": 2, "score": 200, "speed": 150, "pattern": "sine", "size": 64, "scale": 0.55},
+	"wasp": {"ship": "Fighter", "hp": 1, "score": 150, "speed": 260, "pattern": "dive", "size": 64, "scale": 0.55},
+	"bomber": {"ship": "Bomber", "hp": 5, "score": 400, "speed": 90, "pattern": "shooter", "fire": 2.2, "size": 64, "scale": 0.55},
+	"carrier": {"ship": "Frigate", "hp": 8, "score": 600, "speed": 70, "pattern": "shooter", "fire": 2.6, "size": 64, "scale": 0.55},
 }
 
 # Each wave: [delay_from_wave_start, enemy_key, x_fraction]
@@ -47,6 +48,8 @@ var wi := 0
 var spawned := 0
 var wtime := 0.0
 var _boss_spawned := false
+var _asteroid_timer := 0.0
+const ASTEROID_INTERVAL := 2.2
 
 
 func _ready() -> void:
@@ -108,12 +111,28 @@ func _process(delta: float) -> void:
 			else:
 				Game.wave_changed.emit(wi + 1)
 
+	_asteroid_timer += delta
+	if _asteroid_timer >= ASTEROID_INTERVAL:
+		_asteroid_timer = 0.0
+		_spawn_asteroid()
+
 
 func _spawn_enemy(item: Array) -> void:
 	var ss := get_viewport_rect().size
 	var type: Dictionary = ENEMY[item[1]]
 	var pos := Vector2(ss.x * item[2] + randf_range(-14.0, 14.0), -32)
 	Game.spawn_enemy(type, pos)
+
+
+func _spawn_asteroid() -> void:
+	var ss := get_viewport_rect().size
+	var a := AsteroidScene.instantiate()
+	add_child(a)
+	a.setup(
+		Vector2(randf_range(30.0, ss.x - 30.0), -50),
+		randf_range(110.0, 170.0),
+		randf_range(-1.2, 1.2)
+	)
 
 
 func restart() -> void:
@@ -124,6 +143,7 @@ func restart() -> void:
 	spawned = 0
 	wtime = 0.0
 	_boss_spawned = false
+	_asteroid_timer = 0.0
 	hud.show_boss(false)
 	_spawn_player()
 	Game.reset()

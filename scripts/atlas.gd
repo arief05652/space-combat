@@ -36,5 +36,25 @@ func fx() -> SpriteFrames:
 	return frames(FX_JSON, FX_PNG)
 
 
+var _strip := {}
+
+# Builds looping SpriteFrames from a horizontal spritesheet strip of frame_w x frame_h.
+func strip(png_path: String, frame_w: int, frame_h: int, count: int, fps := 10.0) -> SpriteFrames:
+	var key := "%s|%d|%d|%d" % [png_path, frame_w, frame_h, count]
+	if _strip.has(key):
+		return _strip[key]
+	var tex: Texture2D = load(png_path)
+	var sf := SpriteFrames.new()
+	sf.set_animation_speed("default", fps)
+	sf.set_animation_loop("default", true)
+	for i in count:
+		var at := AtlasTexture.new()
+		at.atlas = tex
+		at.region = Rect2(i * frame_w, 0, frame_w, frame_h)
+		sf.add_frame("default", at)
+	_strip[key] = sf
+	return _strip[key]
+
+
 func ui() -> SpriteFrames:
 	return frames(UI_JSON, UI_PNG)

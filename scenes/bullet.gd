@@ -8,6 +8,10 @@ var life := 4.0
 
 
 func setup(anim: String, pos: Vector2, dir: Vector2, speed: float, layer: int, mask: int, dmg: int, scale_mul := 1.0, enemy := false) -> void:
+	setup_frames(Atlas.fx(), anim, pos, dir, speed, layer, mask, dmg, scale_mul, enemy)
+
+
+func setup_frames(frames: SpriteFrames, anim: String, pos: Vector2, dir: Vector2, speed: float, layer: int, mask: int, dmg: int, scale_mul := 1.0, enemy := false) -> void:
 	position = pos
 	vel = dir * speed
 	damage = dmg
@@ -15,8 +19,9 @@ func setup(anim: String, pos: Vector2, dir: Vector2, speed: float, layer: int, m
 	collision_layer = layer
 	collision_mask = mask
 	var s := AnimatedSprite2D.new()
-	s.sprite_frames = Atlas.fx()
-	s.animation = anim
+	s.sprite_frames = frames
+	if frames.has_animation(anim):
+		s.animation = anim
 	s.scale = Vector2(scale_mul, scale_mul)
 	s.play()
 	add_child(s)

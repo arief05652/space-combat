@@ -1,5 +1,14 @@
 extends Area2D
-## Enemy with a handful of movement/fire patterns.
+## Nairan enemy: base sprite + animated engine + destruction animation on death.
+
+const EFLEET := "res://assets/Foozle_2DS0013_Void_EnemyFleet_2/Nairan/"
+const EN_BASE := EFLEET + "Designs - Base/PNGs/Nairan - %s - Base.png"
+const EN_ENGINE := EFLEET + "Engine Effects/PNGs/Nairan - %s - Engine.png"
+const EN_DESTR := EFLEET + "Destruction/PNGs/Nairan - %s -  Destruction.png"
+const EN_BOLT := EFLEET + "Weapon Effects - Projectiles/PNGs/Nairan - Bolt.png"
+const EN_ROCKET := EFLEET + "Weapon Effects - Projectiles/PNGs/Nairan - Rocket.png"
+
+const DESTR_FRAMES := {64: 16, 128: 18}
 
 var hp := 1
 var score_value := 100
@@ -9,9 +18,11 @@ var fire_interval := 0.0
 var base_x := 0.0
 var t := 0.0
 var fire_timer := 0.0
-var _radius := 11.0
-var _base_anim := ""
-var _sprite: AnimatedSprite2D
+var _ship := "Scout"
+var _size := 64
+var _scale := 0.55
+var _base: Sprite2D
+var _engine: AnimatedSprite2D
 var _flash := 0.0
 var _dead := false
 
@@ -23,19 +34,29 @@ func setup(type: Dictionary, pos: Vector2) -> void:
 	speed = type.speed
 	pattern = type.pattern
 	fire_interval = type.get("fire", 0.0)
-	_base_anim = type.anim
+	_ship = type.ship
+	_size = type.get("size", 64)
+	_scale = type.get("scale", 0.55)
 	base_x = pos.x
 	z_index = 1
 	collision_layer = Game.L_ENEMY
 	collision_mask = Game.L_PBULLET
-	_sprite = AnimatedSprite2D.new()
-	_sprite.sprite_frames = Atlas.frames("res://assets/sprites/enemies.json", "res://assets/sprites/enemies.png")
-	_sprite.animation = _base_anim + "_idle"
-	_sprite.play()
-	add_child(_sprite)
+
+	_engine = AnimatedSprite2D.new()
+	_engine.sprite_frames = Atlas.strip(EN_ENGINE % _ship, _size, _size, 8, 12)
+	_engine.scale = Vector2(_scale, _scale)
+	_engine.z_index = -1
+	_engine.play()
+	add_child(_engine)
+
+	_base = Sprite2D.new()
+	_base.texture = load(EN_BASE % _ship)
+	_base.scale = Vector2(_scale, _scale)
+	add_child(_base)
+
 	var cs := CollisionShape2D.new()
 	var sh := CircleShape2D.new()
-	sh.radius = _radius
+	sh.radius = _size * 0.5 * _scale * 0.8
 	cs.shape = sh
 	add_child(cs)
 	add_to_group("enemies")
@@ -56,10 +77,24 @@ func take_damage(dmg: int) -> void:
 func die() -> void:
 	_dead = true
 	Game.add_score(score_value)
+	Game.add_kill()
+	Save.add_coins(1)
 	Game.spawn_explosion("explosion_fire_m", position, 1.0)
 	Sfx.play("boom_s")
 	_drop()
+	_spawn_destruction()
 	queue_free()
+
+
+func _spawn_destruction() -> void:
+	var d := AnimatedSprite2D.new()
+	d.sprite_frames = Atlas.strip(EN_DESTR % _ship, _size, _size, DESTR_FRAMES[_size], 14)
+	d.scale = Vector2(_scale, _scale)
+	d.position = position
+	d.z_index = 2
+	d.play()
+	Game.world.add_child(d)
+	d.animation_finished.connect(d.queue_free)
 
 
 func _drop() -> void:
@@ -84,8 +119,14 @@ func fire_at_player() -> void:
 	var dir := Vector2(0, 1)
 	if p != null:
 		dir = (p.position - position).normalized()
-	Game.spawn_bullet("bullet_orb_magenta", position, dir, 150.0, Game.L_EBULLET, Game.L_PLAYER, 1, 1.0, true)
-	Game.spawn_explosion("muzzle_round_magenta", position + Vector2(0, 8), 0.5)
+	var proj := EN_BOLT
+	var fw := 45
+	var fh := 9
+	if _ship == "Torpedo Ship":
+		proj = EN_ROCKET
+		fw = 36
+		fh = 16
+	Game.spawn_bullet_frames(Atlas.strip(proj, fw, fh, 1, 1), position, dir, 150.0, Game.L_EBULLET, Game.L_PLAYER, 1, 0.7, true)
 	Sfx.play("shoot2", 0.8)
 
 
@@ -110,16 +151,15 @@ func _process(delta: float) -> void:
 			fire_timer += delta
 			if fire_interval > 0.0 and fire_timer >= fire_interval:
 				fire_timer = 0.0
-				_sprite.play(_base_anim + "_attack")
 				fire_at_player()
 
 	if _flash > 0.0:
 		_flash -= delta
-		_sprite.modulate = Color(1, 0.4, 0.4)
+		_base.modulate = Color(1, 0.4, 0.4)
 	else:
-		_sprite.modulate = Color(1, 1, 1)
+		_base.modulate = Color(1, 1, 1)
 
-	if position.y > ss.y + 40:
+	if position.y > ss.y + 80:
 		queue_free()
 
 

@@ -137,3 +137,57 @@ offset_right = -8.0
 offset_bottom = 34.0
 texture_normal = SubResource("A_pause_n")
 texture_pressed = SubResource("A_pause_p")
+
+[node name="CoinIcon" type="TextureRect" parent="."]
+offset_left = 8.0
+offset_top = 62.0
+offset_right = 17.0
+offset_bottom = 71.0
+
+[node name="CoinText" type="Control" parent="."]
+script = ExtResource("3_pt")
+offset_left = 22.0
+offset_top = 60.0
+offset_right = 90.0
+offset_bottom = 74.0
+text = "0"
+colour = "gold"
+
+[node name="LevelText" type="Control" parent="."]
+script = ExtResource("3_pt")
+offset_left = 8.0
+offset_top = 80.0
+offset_right = 90.0
+offset_bottom = 96.0
+text = ""
+colour = "gold"
+
+[node name="RetryBtn" type="TextureButton" parent="."]
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -32.0
+offset_top = 58.0
+offset_right = 32.0
+offset_bottom = 78.0
+
+[node name="ShopBtn" type="TextureButton" parent="."]
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -32.0
+offset_top = 84.0
+offset_right = 32.0
+offset_bottom = 104.0
+
+[node name="MenuBtn" type="TextureButton" parent="."]
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -32.0
+offset_top = 110.0
+offset_right = 32.0
+offset_bottom = 130.0

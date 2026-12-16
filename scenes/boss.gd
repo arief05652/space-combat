@@ -1,15 +1,23 @@
 extends Area2D
-## Boss (rift_raider). 3 phases, each cycling idle -> telegraph -> attack.
+## Boss: Nairan Dreadnought. 3 phases, each cycling idle -> telegraph -> attack.
 
-const NAME := "rift_raider"
-const MAX_HP := 150
+const EFLEET := "res://assets/Foozle_2DS0013_Void_EnemyFleet_2/Nairan/"
+const EN_BASE := EFLEET + "Designs - Base/PNGs/Nairan - Dreadnought - Base.png"
+const EN_ENGINE := EFLEET + "Engine Effects/PNGs/Nairan - Dreadnought - Engine.png"
+const EN_DESTR := EFLEET + "Destruction/PNGs/Nairan - Dreadnought -  Destruction.png"
+const EN_BOLT := EFLEET + "Weapon Effects - Projectiles/PNGs/Nairan - Bolt.png"
+
+const SIZE := 128
+const SCALE := 0.9
+const MAX_HP := 160
 
 var hp := MAX_HP
 var phase := 1
 var phase_t := 0.0
 var phase_state := "idle"
 var t := 0.0
-var _sprite: AnimatedSprite2D
+var _base: Sprite2D
+var _engine: AnimatedSprite2D
 var _dead := false
 var _flash := 0.0
 var _fired := false
@@ -22,15 +30,23 @@ func setup() -> void:
 	add_to_group("enemies")
 	add_to_group("boss")
 	var ss := get_viewport_rect().size
-	position = Vector2(ss.x / 2.0, -80)
-	_sprite = AnimatedSprite2D.new()
-	_sprite.sprite_frames = Atlas.frames("res://assets/sprites/bosses.json", "res://assets/sprites/bosses.png")
-	_sprite.scale = Vector2(2.0, 2.0)
-	_sprite.play(_anim("idle"))
-	add_child(_sprite)
+	position = Vector2(ss.x / 2.0, -SIZE * SCALE)
+
+	_engine = AnimatedSprite2D.new()
+	_engine.sprite_frames = Atlas.strip(EN_ENGINE, SIZE, SIZE, 8, 12)
+	_engine.scale = Vector2(SCALE, SCALE)
+	_engine.z_index = -1
+	_engine.play()
+	add_child(_engine)
+
+	_base = Sprite2D.new()
+	_base.texture = load(EN_BASE)
+	_base.scale = Vector2(SCALE, SCALE)
+	add_child(_base)
+
 	var cs := CollisionShape2D.new()
 	var sh := CircleShape2D.new()
-	sh.radius = 40.0
+	sh.radius = SIZE * 0.5 * SCALE * 0.85
 	cs.shape = sh
 	add_child(cs)
 	area_entered.connect(_on_area_entered)
@@ -38,21 +54,15 @@ func setup() -> void:
 	Sfx.play("warn")
 
 
-func _anim(suffix: String) -> String:
-	return "%s_p%d_%s" % [NAME, phase, suffix]
-
-
 func _process(delta: float) -> void:
 	if Game.state != Game.State.PLAY or _dead:
 		return
 	t += delta
-	# entrance
 	var ss := get_viewport_rect().size
-	if position.y < 90:
-		position.y = move_toward(position.y, 90, 40.0 * delta)
+	if position.y < 110:
+		position.y = move_toward(position.y, 110, 36.0 * delta)
 		return
-	# hover
-	position.x = ss.x / 2.0 + sin(t * 0.8) * (ss.x * 0.28)
+	position.x = ss.x / 2.0 + sin(t * 0.8) * (ss.x * 0.24)
 
 	phase_t += delta
 	match phase_state:
@@ -60,13 +70,11 @@ func _process(delta: float) -> void:
 			if phase_t >= 1.4:
 				phase_state = "telegraph"
 				phase_t = 0.0
-				_sprite.play(_anim("telegraph"))
 				Sfx.play("warn", 1.5)
 		"telegraph":
 			if phase_t >= 0.8:
 				phase_state = "attack"
 				phase_t = 0.0
-				_sprite.play(_anim("attack"))
 		"attack":
 			if phase_t >= 0.5 and not _fired:
 				_fired = true
@@ -75,13 +83,12 @@ func _process(delta: float) -> void:
 				phase_state = "idle"
 				_fired = false
 				phase_t = 0.0
-				_sprite.play(_anim("idle"))
 
 	if _flash > 0.0:
 		_flash -= delta
-		_sprite.modulate = Color(1, 0.4, 0.4)
+		_base.modulate = Color(1, 0.4, 0.4)
 	else:
-		_sprite.modulate = Color(1, 1, 1)
+		_base.modulate = Color(1, 1, 1)
 
 
 func do_attack() -> void:
@@ -89,31 +96,24 @@ func do_attack() -> void:
 	var target := Vector2(0, 1)
 	if p != null:
 		target = (p.position - position).normalized()
-	var origin := position + Vector2(0, 30)
+	var origin := position + Vector2(0, SIZE * 0.6 * SCALE)
 	match phase:
 		1:
-			# 3-shot fan aimed at player
 			for i in range(-1, 2):
-				var dir := target.rotated(i * 0.16)
-				fire(dir, origin)
+				fire(target.rotated(i * 0.16), origin)
 		2:
-			# 5-shot fan
 			for i in range(-2, 3):
-				var dir := target.rotated(i * 0.13)
-				fire(dir, origin)
-			# homing side shots every other burst
+				fire(target.rotated(i * 0.13), origin)
 			if int(t * 4) % 2 == 0:
-				fire(Vector2(0, 1) + Vector2(0.3, 0), origin + Vector2(-50, 20))
-				fire(Vector2(0, 1) + Vector2(-0.3, 0), origin + Vector2(50, 20))
+				fire(Vector2(0, 1) + Vector2(0.3, 0), origin + Vector2(-SIZE * SCALE * 0.5, 0))
+				fire(Vector2(0, 1) + Vector2(-0.3, 0), origin + Vector2(SIZE * SCALE * 0.5, 0))
 		3:
-			# rapid alternating fan
 			for i in range(-3, 4):
-				var dir := target.rotated(i * 0.11 + (0.1 if int(t * 4) % 2 == 0 else 0.0))
-				fire(dir, origin)
+				fire(target.rotated(i * 0.11 + (0.1 if int(t * 4) % 2 == 0 else 0.0)), origin)
 
 
 func fire(dir: Vector2, origin: Vector2) -> void:
-	Game.spawn_bullet("bullet_orb_magenta", origin, dir.normalized(), 170.0, Game.L_EBULLET, Game.L_PLAYER, 1, 1.0, true)
+	Game.spawn_bullet_frames(Atlas.strip(EN_BOLT, 45, 9, 1, 1), origin, dir.normalized(), 180.0, Game.L_EBULLET, Game.L_PLAYER, 1, 0.8, true)
 	Sfx.play("shoot2", 0.7)
 
 
@@ -135,12 +135,23 @@ func die() -> void:
 	_dead = true
 	Game.spawn_explosion("explosion_fire_xl", position, 3.0)
 	Game.spawn_explosion("explosion_shockwave", position, 2.0)
-	Game.spawn_explosion("explosion_plasma", position + Vector2(-30, 10), 1.5)
-	Game.spawn_explosion("explosion_void", position + Vector2(34, -6), 1.5)
+	Game.spawn_explosion("explosion_plasma", position + Vector2(-40, 10), 1.5)
+	Game.spawn_explosion("explosion_void", position + Vector2(44, -6), 1.5)
+	var d := AnimatedSprite2D.new()
+	d.sprite_frames = Atlas.strip(EN_DESTR, SIZE, SIZE, 18, 14)
+	d.scale = Vector2(SCALE, SCALE)
+	d.position = position
+	d.z_index = 2
+	d.play()
+	Game.world.add_child(d)
+	d.animation_finished.connect(d.queue_free)
 	Sfx.play("boom")
 	Sfx.play("win", 0.9)
 	Game.add_score(2000)
+	Game.add_kill()
+	Save.add_coins(10)
 	Game.boss_cleared.emit()
+	Game.set_state(Game.State.WIN)
 	queue_free()
 
 

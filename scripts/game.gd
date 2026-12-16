@@ -10,6 +10,7 @@ signal health_changed(hp: int)
 signal shield_changed(s: int)
 signal boss_damaged(ratio: float)
 signal boss_cleared
+signal level_changed(level: int)
 
 enum State { READY, PLAY, PAUSED, OVER, WIN }
 
@@ -25,11 +26,11 @@ const PickupScene := preload("res://scenes/pickup.tscn")
 const EnemyScene := preload("res://scenes/enemy.tscn")
 const BossScene := preload("res://scenes/boss.tscn")
 
-const HI_FILE := "user://space_combat_hi.txt"
-
 var state: int = State.READY
 var score := 0
 var lives := 3
+var kills := 0
+var level := 1
 var high_score := 0
 var health := 3
 var max_health := 3
@@ -38,39 +39,27 @@ var max_shield := 2
 var world: Node2D
 var player: Node2D
 
-var _hi_loaded := false
-
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	load_high_score()
-
-
-# --- high score ---
-func load_high_score() -> void:
-	if not FileAccess.file_exists(HI_FILE):
-		_hi_loaded = true
-		return
-	high_score = int(FileAccess.get_file_as_string(HI_FILE).strip_edges())
-	_hi_loaded = true
-
-
-func save_high_score() -> void:
-	if high_score > 0:
-		FileAccess.open(HI_FILE, FileAccess.WRITE).store_string(str(high_score))
+	high_score = Save.hi
 
 
 # --- state ---
 func reset() -> void:
 	score = 0
 	lives = 3
+	kills = 0
+	level = 1
 	health = max_health
 	shield = 0
+	high_score = Save.hi
 	score_changed.emit(score)
 	lives_changed.emit(lives)
 	health_changed.emit(health)
 	shield_changed.emit(shield)
 	hi_changed.emit(high_score)
+	level_changed.emit(level)
 	set_state(State.PLAY)
 
 
@@ -91,10 +80,20 @@ func toggle_pause() -> void:
 # --- score / lives / health ---
 func add_score(n: int) -> void:
 	score += n
-	if score > high_score:
+	if score > Save.hi:
+		Save.hi = score
+		Save.save()
 		high_score = score
+		hi_changed.emit(high_score)
 	score_changed.emit(score)
-	hi_changed.emit(high_score)
+
+
+func add_kill() -> void:
+	kills += 1
+	var new_level := 1 + int(kills / 8)
+	if new_level != level:
+		level = new_level
+		level_changed.emit(level)
 
 
 func add_life() -> void:
@@ -106,8 +105,8 @@ func lose_life() -> void:
 	lives -= 1
 	lives_changed.emit(lives)
 	if lives <= 0:
+		Save.save()
 		set_state(State.OVER)
-		save_high_score()
 
 
 func set_health(hp: int) -> void:
@@ -151,6 +150,12 @@ func spawn_bullet(anim: String, pos: Vector2, dir: Vector2, speed: float, layer:
 	var b := BulletScene.instantiate()
 	world.add_child(b)
 	b.setup(anim, pos, dir, speed, layer, mask, damage, scale_mul, is_enemy)
+
+
+func spawn_bullet_frames(frames: SpriteFrames, pos: Vector2, dir: Vector2, speed: float, layer: int, mask: int, damage: int, scale_mul := 1.0, is_enemy := false) -> void:
+	var b := BulletScene.instantiate()
+	world.add_child(b)
+	b.setup_frames(frames, "default", pos, dir, speed, layer, mask, damage, scale_mul, is_enemy)
 
 
 func spawn_explosion(anim: String, pos: Vector2, scale_mul := 1.0) -> void:
