@@ -1,0 +1,139 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scenes/hud.gd" id="1_hud"]
+[ext_resource type="Texture2D" path="res://assets/ui/ui.png" id="2_ui"]
+[ext_resource type="Script" path="res://scripts/pixel_text.gd" id="3_pt"]
+
+[sub_resource type="AtlasTexture" id="A_hp"]
+atlas = ExtResource("2_ui")
+region = Rect2(231, 420, 44, 6)
+[sub_resource type="AtlasTexture" id="A_shield"]
+atlas = ExtResource("2_ui")
+region = Rect2(411, 420, 44, 6)
+[sub_resource type="AtlasTexture" id="A_boss"]
+atlas = ExtResource("2_ui")
+region = Rect2(591, 420, 44, 6)
+[sub_resource type="AtlasTexture" id="A_pause_n"]
+atlas = ExtResource("2_ui")
+region = Rect2(335, 86, 20, 20)
+[sub_resource type="AtlasTexture" id="A_pause_p"]
+atlas = ExtResource("2_ui")
+region = Rect2(356, 86, 20, 20)
+
+[node name="HUD" type="CanvasLayer"]
+layer = 10
+script = ExtResource("1_hud")
+
+[node name="Score" type="Control" parent="."]
+script = ExtResource("3_pt")
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 160.0
+offset_bottom = 24.0
+text = "SCORE 0"
+colour = "gold"
+
+[node name="Hi" type="Control" parent="."]
+script = ExtResource("3_pt")
+offset_left = 8.0
+offset_top = 26.0
+offset_right = 160.0
+offset_bottom = 40.0
+text = "HI 0"
+
+[node name="Lives" type="Control" parent="."]
+script = ExtResource("3_pt")
+offset_left = 8.0
+offset_top = 44.0
+offset_right = 160.0
+offset_bottom = 58.0
+text = "LIVES 3"
+colour = "cyan"
+
+[node name="HpBarBg" type="ColorRect" parent="."]
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = -18.0
+offset_right = 128.0
+offset_bottom = -8.0
+color = Color(0.08, 0.08, 0.12, 0.9)
+
+[node name="HpBar" type="TextureProgressBar" parent="."]
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 9.0
+offset_top = -17.0
+offset_right = 127.0
+offset_bottom = -9.0
+stretch = true
+texture_progress = SubResource("A_hp")
+value = 3.0
+
+[node name="ShieldBarBg" type="ColorRect" parent="."]
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = -8.0
+offset_right = 128.0
+offset_bottom = -0.0
+color = Color(0.08, 0.08, 0.12, 0.9)
+
+[node name="ShieldBar" type="TextureProgressBar" parent="."]
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 9.0
+offset_top = -7.0
+offset_right = 127.0
+offset_bottom = -1.0
+stretch = true
+texture_progress = SubResource("A_shield")
+
+[node name="BossBar" type="TextureProgressBar" parent="."]
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -100.0
+offset_top = 14.0
+offset_right = 100.0
+offset_bottom = 24.0
+stretch = true
+texture_progress = SubResource("A_boss")
+max_value = 1.0
+
+[node name="Overlay" type="ColorRect" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0, 0, 0, 0.65)
+
+[node name="Banner" type="TextureRect" parent="."]
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -100.0
+offset_top = -34.0
+offset_right = 100.0
+offset_bottom = -1.0
+stretch_mode = 3
+
+[node name="BannerText" type="Control" parent="."]
+script = ExtResource("3_pt")
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -100.0
+offset_top = 30.0
+offset_right = 100.0
+offset_bottom = 54.0
+centered = true
+
+[node name="PauseBtn" type="TextureButton" parent="."]
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -34.0
+offset_top = 8.0
+offset_right = -8.0
+offset_bottom = 34.0
+texture_normal = SubResource("A_pause_n")
+texture_pressed = SubResource("A_pause_p")
