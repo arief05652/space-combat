@@ -1,6 +1,17 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
-[ext_resource type="Script" path="res://scenes/enemy.gd" id="1"]
+[ext_resource type="Script" path="res://scenes/enemy.gd" id="1_enemy"]
+[ext_resource type="Texture2D" path="res://assets/Foozle_2DS0013_Void_EnemyFleet_2/Nairan/Designs - Base/PNGs/Nairan - Scout - Base.png" id="2_base"]
 
 [node name="Enemy" type="Area2D"]
-script = ExtResource("1")
+script = ExtResource("1_enemy")
+
+[node name="Body" type="AnimatedSprite2D" parent="."]
+
+[node name="Engine" type="AnimatedSprite2D" parent="."]
+z_index = -1
+
+[node name="Base" type="Sprite2D" parent="."]
+texture = ExtResource("2_base")
+
+[node name="Collision" type="CollisionShape2D" parent="."]

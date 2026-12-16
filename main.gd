@@ -2,7 +2,6 @@ extends Node2D
 ## Game root: cycling parallax background, procedural stage waves, boss, stage transition.
 
 const PlayerScene := preload("res://scenes/player.tscn")
-const HudScene := preload("res://scenes/hud.tscn")
 const AsteroidScene := preload("res://scenes/asteroid.tscn")
 
 # Map definitions shared with the main menu (Maps) so both show the same zones.
@@ -22,11 +21,10 @@ const ENEMY := {
 	"corvette": {"kit": "corvette", "hp": 6, "score": 500, "speed": 100, "pattern": "shooter", "fire": 2.4, "size": 32, "scale": 1.15},
 }
 
-var hud: Hud
-var _base: ColorRect
+@onready var hud: Hud = $Hud
+@onready var bg: Background = $Background
+@onready var _base: ColorRect = $Base
 var player: Node2D
-var _layers: Array = []
-var _decor: Array = []
 var _waves: Array = []
 var wi := 0
 var spawned := 0
@@ -39,14 +37,6 @@ const ASTEROID_INTERVAL := 3.5
 
 func _ready() -> void:
 	Game.world = self
-	_base = ColorRect.new()
-	_base.color = Color(0.02, 0.02, 0.06)
-	_base.size = get_viewport_rect().size
-	_base.z_index = -100
-	_base.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_base)
-	hud = HudScene.instantiate()
-	add_child(hud)
 	_rebuild_background()
 	_spawn_player()
 	Game.reset()
@@ -55,63 +45,9 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_rebuild_background)
 
 
-# One parallax layer sized to the real viewport, so no gaps on any screen.
-func _bg_layer(path: String, speed: float, z: int, tint: Color) -> Array:
-	var ss := get_viewport_rect().size
-	var s := Sprite2D.new()
-	s.texture = load(path)
-	s.centered = false
-	s.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-	s.region_enabled = true
-	var th := float(s.texture.get_height())
-	s.region_rect = Rect2(0, 0, ss.x, ss.y + th)
-	s.position = Vector2(0, 0)
-	s.z_index = z
-	s.modulate = tint
-	add_child(s)
-	return [s, speed, th]
-
-
 func _rebuild_background() -> void:
 	_base.size = get_viewport_rect().size
-	for l in _layers:
-		l[0].queue_free()
-	_layers.clear()
-	for d in _decor:
-		d.queue_free()
-	_decor.clear()
-	var m: Dictionary = Maps.map_at(Game.level)
-	var zone: String = m.zone
-	var names: Array = Maps.ZONE_LAYERS[zone]
-	for i in names.size():
-		_layers.append(_bg_layer("res://assets/backgrounds/%s/%s.png" % [zone, names[i]], Maps.LAYER_SPEEDS[i], -90 + i, Color.WHITE))
-	# the same nebula drawn over the ships: they slip under the cloud, then out of it
-	if "nebula" in names:
-		_layers.append(_bg_layer("res://assets/backgrounds/%s/nebula.png" % zone, 80.0, 8, Color(1, 1, 1, 0.5)))
-	# distant animated planet decor (z 0, under player z 0 added later)
-	if m.planet != "":
-		var planet := AnimatedSprite2D.new()
-		planet.sprite_frames = Atlas.strip(m.planet, 96, 96, Maps.PLANET_FRAMES, 6)
-		planet.scale = Vector2(1.3, 1.3)
-		planet.position = Vector2(get_viewport_rect().size.x / 2.0, 130)
-		planet.z_index = -80
-		# dark, blue-grey tint = reads as a planet very far behind the ship
-		planet.modulate = Color(0.38, 0.38, 0.48)
-		planet.play()
-		add_child(planet)
-	# drifting asteroid decor (background only)
-	var ss := get_viewport_rect().size
-	for i in m.asteroids:
-		var ast := Sprite2D.new()
-		ast.texture = load(Maps.ASTEROID)
-		var sc := randf_range(0.25, 0.5)
-		ast.scale = Vector2(sc, sc)
-		ast.position = Vector2(randf_range(20, ss.x - 20), randf_range(-40, ss.y))
-		ast.rotation = randf_range(-3.14, 3.14)
-		ast.z_index = -75
-		ast.modulate.a = 0.7
-		add_child(ast)
-		_decor.append(ast)
+	bg.show_map(Maps.map_at(Game.level))
 
 
 func _spawn_player() -> void:
@@ -160,17 +96,6 @@ func _pick_enemy(level: int) -> String:
 
 
 func _process(delta: float) -> void:
-	for l in _layers:
-		l[0].position.y += l[1] * delta
-		if l[0].position.y > 0.0:
-			l[0].position.y -= l[2]
-
-	var ss := get_viewport_rect().size
-	for d in _decor:
-		d.position.y += 8.0 * delta
-		if d.position.y > ss.y + 40:
-			d.position.y = -40
-
 	if Game.state == Game.State.OVER:
 		_over_elapsed += delta
 	else:

@@ -1,6 +1,22 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=4 format=3]
 
-[ext_resource type="Script" path="res://scenes/boss.gd" id="1"]
+[ext_resource type="Script" path="res://scenes/boss.gd" id="1_boss"]
+[ext_resource type="Texture2D" path="res://assets/Foozle_2DS0013_Void_EnemyFleet_2/Nairan/Designs - Base/PNGs/Nairan - Fighter - Base.png" id="2_base"]
+[ext_resource type="Shader" path="res://shaders/flash.gdshader" id="3_flash"]
+
+[sub_resource type="ShaderMaterial" id="M_flash"]
+resource_local_to_scene = true
+shader = ExtResource("3_flash")
+shader_parameter/flash = 0.0
 
 [node name="Boss" type="Area2D"]
-script = ExtResource("1")
+script = ExtResource("1_boss")
+
+[node name="Engine" type="AnimatedSprite2D" parent="."]
+z_index = -1
+
+[node name="Base" type="Sprite2D" parent="."]
+material = SubResource("M_flash")
+texture = ExtResource("2_base")
+
+[node name="Collision" type="CollisionShape2D" parent="."]

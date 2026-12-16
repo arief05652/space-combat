@@ -1,6 +1,20 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=4 format=3]
 
-[ext_resource type="Script" path="res://main.gd" id="1"]
+[ext_resource type="Script" path="res://main.gd" id="1_main"]
+[ext_resource type="PackedScene" path="res://scenes/background.tscn" id="2_bg"]
+[ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="3_hud"]
 
 [node name="Main" type="Node2D"]
-script = ExtResource("1")
+script = ExtResource("1_main")
+
+[node name="Base" type="ColorRect" parent="."]
+z_index = -100
+offset_right = 360.0
+offset_bottom = 800.0
+mouse_filter = 2
+color = Color(0.02, 0.02, 0.06, 1)
+
+[node name="Background" parent="." instance=ExtResource("2_bg")]
+decor_drift = 8.0
+
+[node name="Hud" parent="." instance=ExtResource("3_hud")]

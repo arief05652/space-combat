@@ -1,8 +1,73 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=9 format=3]
 
-[ext_resource type="Script" path="res://scenes/menu.gd" id="1"]
+[ext_resource type="Script" path="res://scenes/menu.gd" id="1_menu"]
+[ext_resource type="PackedScene" path="res://scenes/background.tscn" id="2_bg"]
+[ext_resource type="Script" path="res://scripts/pixel_text.gd" id="3_pt"]
+[ext_resource type="Texture2D" path="res://assets/Foozle_2DS0011_Void_MainShip/Main Ship/Main Ship - Bases/PNGs/Main Ship - Base - Full health.png" id="4_hull"]
+[ext_resource type="Texture2D" path="res://assets/ui/ui.png" id="5_ui"]
+
+[sub_resource type="AtlasTexture" id="A_start"]
+atlas = ExtResource("5_ui")
+region = Rect2(707, 0, 64, 20)
+[sub_resource type="AtlasTexture" id="A_start_p"]
+atlas = ExtResource("5_ui")
+region = Rect2(837, 0, 64, 20)
 
 [node name="Menu" type="Control"]
 anchor_right = 1.0
 anchor_bottom = 1.0
-script = ExtResource("1")
+script = ExtResource("1_menu")
+
+[node name="Base" type="ColorRect" parent="."]
+z_index = -100
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.01, 0.01, 0.04, 1)
+
+[node name="Background" parent="." instance=ExtResource("2_bg")]
+speeds = [30.0, 60.0, 95.0, 160.0]
+cloud_speed = 140.0
+decor_drift = 10.0
+planet_anchor = Vector2(0.5, 0.36)
+planet_tint = Color(0.45, 0.45, 0.55, 1)
+planet_scale = 1.4
+
+[node name="Title" type="Control" parent="."]
+offset_left = 180.0
+offset_top = 100.0
+offset_right = 180.0
+offset_bottom = 100.0
+script = ExtResource("3_pt")
+glyph_scale = 2.0
+centered = true
+text = "SPACE COMBAT"
+
+[node name="Best" type="Control" parent="."]
+offset_left = 180.0
+offset_top = 160.0
+offset_right = 180.0
+offset_bottom = 160.0
+script = ExtResource("3_pt")
+centered = true
+text = "BEST 0"
+
+[node name="Preview" type="Node2D" parent="."]
+position = Vector2(180, 380)
+
+[node name="Engine" type="AnimatedSprite2D" parent="Preview"]
+z_index = -1
+scale = Vector2(2, 2)
+
+[node name="Hull" type="Sprite2D" parent="Preview"]
+scale = Vector2(2, 2)
+texture = ExtResource("4_hull")
+
+[node name="StartBtn" type="TextureButton" parent="."]
+offset_left = 116.0
+offset_top = 500.0
+offset_right = 180.0
+offset_bottom = 520.0
+scale = Vector2(2, 2)
+texture_normal = SubResource("A_start")
+texture_pressed = SubResource("A_start_p")

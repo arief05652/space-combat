@@ -30,10 +30,10 @@ var _rapid := 0.0
 var _dead := false
 
 var _hull_tex := {}
-var _hull: Sprite2D
-var _engine_fx: AnimatedSprite2D
-var _weapon: AnimatedSprite2D
-var _shield: AnimatedSprite2D
+@onready var _hull: Sprite2D = $Hull
+@onready var _engine_fx: AnimatedSprite2D = $EngineFx
+@onready var _weapon: AnimatedSprite2D = $Weapon
+@onready var _shield: AnimatedSprite2D = $Shield
 var _engine_tier := -1
 var _weapon_tier := -1
 var _shield_tier := -1
@@ -48,12 +48,6 @@ func setup() -> void:
 	add_to_group("player")
 	Game.player = self
 	_build_foozle()
-
-	var cs := CollisionShape2D.new()
-	var sh := CircleShape2D.new()
-	sh.radius = 12.0
-	cs.shape = sh
-	add_child(cs)
 	area_entered.connect(_on_area_entered)
 	Game.level_changed.connect(_on_level_changed)
 	tree_exiting.connect(func() -> void:
@@ -65,23 +59,6 @@ func setup() -> void:
 func _build_foozle() -> void:
 	for name in HULL_TEXTURES:
 		_hull_tex[name] = load(FOZ_BASE % name)
-
-	_engine_fx = AnimatedSprite2D.new()
-	_engine_fx.z_index = -1
-	add_child(_engine_fx)
-
-	_hull = Sprite2D.new()
-	add_child(_hull)
-
-	_weapon = AnimatedSprite2D.new()
-	_weapon.z_index = 1
-	add_child(_weapon)
-
-	_shield = AnimatedSprite2D.new()
-	_shield.z_index = 2
-	_shield.visible = false
-	add_child(_shield)
-
 	_apply_tiers()
 
 

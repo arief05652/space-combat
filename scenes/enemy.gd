@@ -24,9 +24,10 @@ var _ship := "Scout"
 var _kit := ""
 var _size := 64
 var _scale := 0.55
-var _base: Sprite2D
-var _body: AnimatedSprite2D
-var _engine: AnimatedSprite2D
+@onready var _base: Sprite2D = $Base
+@onready var _body: AnimatedSprite2D = $Body
+@onready var _engine: AnimatedSprite2D = $Engine
+@onready var _collision: CollisionShape2D = $Collision
 var _flash := 0.0
 var _dead := false
 
@@ -47,31 +48,25 @@ func setup(type: Dictionary, pos: Vector2) -> void:
 	collision_layer = Game.L_ENEMY
 	collision_mask = Game.L_PBULLET
 
-	if _kit != "":
-		_body = AnimatedSprite2D.new()
+	var kit := _kit != ""
+	_body.visible = kit
+	_engine.visible = not kit
+	_base.visible = not kit
+	if kit:
 		_body.sprite_frames = Atlas.frames(ENEMIES_JSON, ENEMIES_PNG)
 		_body.animation = _kit + "_idle"
 		_body.scale = Vector2(_scale, _scale)
 		_body.play()
-		add_child(_body)
 	else:
-		_engine = AnimatedSprite2D.new()
 		_engine.sprite_frames = Atlas.strip(EN_ENGINE % _ship, _size, _size, 8, 12)
 		_engine.scale = Vector2(_scale, _scale)
-		_engine.z_index = -1
 		_engine.play()
-		add_child(_engine)
-
-		_base = Sprite2D.new()
 		_base.texture = load(EN_BASE % _ship)
 		_base.scale = Vector2(_scale, _scale)
-		add_child(_base)
 
-	var cs := CollisionShape2D.new()
 	var sh := CircleShape2D.new()
 	sh.radius = _size * 0.5 * _scale * 0.8
-	cs.shape = sh
-	add_child(cs)
+	_collision.shape = sh
 	add_to_group("enemies")
 	area_entered.connect(_on_area_entered)
 

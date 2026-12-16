@@ -25,9 +25,10 @@ var phase := 1
 var phase_t := 0.0
 var phase_state := "idle"
 var t := 0.0
-var _base: Sprite2D
-var _engine: AnimatedSprite2D
-var _flash_mat: ShaderMaterial
+@onready var _base: Sprite2D = $Base
+@onready var _engine: AnimatedSprite2D = $Engine
+@onready var _collision: CollisionShape2D = $Collision
+@onready var _flash_mat: ShaderMaterial = $Base.material
 var _dead := false
 var _flash := 0.0
 var _fired := false
@@ -49,26 +50,15 @@ func setup(level: int) -> void:
 	var ss := get_viewport_rect().size
 	position = Vector2(ss.x / 2.0, -_size * _scale)
 
-	_engine = AnimatedSprite2D.new()
 	_engine.sprite_frames = Atlas.strip(EN_ENGINE % _ship, _size, _size, 8, 12)
 	_engine.scale = Vector2(_scale, _scale)
-	_engine.z_index = -1
 	_engine.play()
-	add_child(_engine)
-
-	_base = Sprite2D.new()
 	_base.texture = load(EN_BASE % _ship)
 	_base.scale = Vector2(_scale, _scale)
-	_flash_mat = ShaderMaterial.new()
-	_flash_mat.shader = preload("res://shaders/flash.gdshader")
-	_base.material = _flash_mat
-	add_child(_base)
 
-	var cs := CollisionShape2D.new()
 	var sh := CircleShape2D.new()
 	sh.radius = _size * 0.5 * _scale * 0.85
-	cs.shape = sh
-	add_child(cs)
+	_collision.shape = sh
 	area_entered.connect(_on_area_entered)
 	Game.boss_damaged.emit(1.0)
 	Sfx.play("warn")
