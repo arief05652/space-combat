@@ -77,16 +77,17 @@ func reset() -> void:
 
 func set_state(s: int) -> void:
 	state = s
+	# The tree is only paused while the game itself is paused, so leaving the
+	# pause screen never leaves a frozen scene behind.
+	get_tree().paused = s == State.PAUSED
 	state_changed.emit(s)
 
 
 func toggle_pause() -> void:
 	if state == State.PLAY:
 		set_state(State.PAUSED)
-		get_tree().paused = true
 	elif state == State.PAUSED:
 		set_state(State.PLAY)
-		get_tree().paused = false
 
 
 # --- score / lives / health ---

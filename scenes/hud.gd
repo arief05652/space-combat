@@ -58,8 +58,12 @@ func _ready() -> void:
 	menu_btn.texture_pressed = Atlas.tex(Atlas.UI_JSON, Atlas.UI_PNG, "ion_btn_menu_pressed")
 	resume_btn.texture_normal = Atlas.tex(Atlas.UI_JSON, Atlas.UI_PNG, "ion_btn_resume_normal")
 	resume_btn.texture_pressed = Atlas.tex(Atlas.UI_JSON, Atlas.UI_PNG, "ion_btn_resume_pressed")
-	retry_btn.pressed.connect(func() -> void: get_tree().reload_current_scene())
-	menu_btn.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://scenes/menu.tscn"))
+	retry_btn.pressed.connect(func() -> void:
+		Game.set_state(Game.State.READY)
+		get_tree().reload_current_scene())
+	menu_btn.pressed.connect(func() -> void:
+		Game.set_state(Game.State.READY)
+		get_tree().change_scene_to_file("res://scenes/menu.tscn"))
 	resume_btn.pressed.connect(Game.toggle_pause)
 	for b in [retry_btn, menu_btn, resume_btn]:
 		b.stretch_mode = TextureButton.STRETCH_SCALE
