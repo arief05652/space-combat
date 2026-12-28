@@ -19,6 +19,7 @@ var _zone_timer := 0.0
 
 
 func _ready() -> void:
+	Sfx.play_music("menu")
 	var s := get_viewport_rect().size
 	var top := ScreenFit.insets(s).y
 	_title.set_font_colour("gold")

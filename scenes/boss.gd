@@ -20,6 +20,12 @@ var _ship := "Fighter"
 var _size := 64
 var _scale := 1.0
 var _base_hp := 45.0
+# Attack pools per boss phase; one pattern is picked at random every cycle.
+const ATTACKS := [
+	["_fan", "_wall"],
+	["_fan", "_ring", "_burst"],
+	["_wide_fan", "_spiral", "_wall_rain"],
+]
 var hp := 45.0
 var phase := 1
 var phase_t := 0.0
@@ -100,24 +106,72 @@ func _process(delta: float) -> void:
 
 
 func do_attack() -> void:
+	var pool: Array = ATTACKS[mini(phase, 3) - 1]
+	call(pool[randi() % pool.size()])
+
+
+func _target() -> Vector2:
 	var p := Game.player
-	var target := Vector2(0, 1)
-	if p != null:
-		target = (p.position - position).normalized()
-	var origin := position + Vector2(0, _size * 0.6 * _scale)
-	match phase:
-		1:
-			for i in range(-1, 2):
-				fire(target.rotated(i * 0.16), origin)
-		2:
-			for i in range(-2, 3):
-				fire(target.rotated(i * 0.13), origin)
-			if int(t * 4) % 2 == 0:
-				fire(Vector2(0, 1) + Vector2(0.3, 0), origin + Vector2(-_size * _scale * 0.5, 0))
-				fire(Vector2(0, 1) + Vector2(-0.3, 0), origin + Vector2(_size * _scale * 0.5, 0))
-		3:
-			for i in range(-3, 4):
-				fire(target.rotated(i * 0.11 + (0.1 if int(t * 4) % 2 == 0 else 0.0)), origin)
+	if p == null:
+		return Vector2(0, 1)
+	return (p.position - position).normalized()
+
+
+func _origin() -> Vector2:
+	return position + Vector2(0, _size * 0.6 * _scale)
+
+
+func _fan() -> void:
+	var target := _target()
+	var origin := _origin()
+	for i in range(-1, 2):
+		fire(target.rotated(i * 0.16), origin)
+
+
+func _wide_fan() -> void:
+	var target := _target()
+	var origin := _origin()
+	for i in range(-3, 4):
+		fire(target.rotated(i * 0.13), origin)
+
+
+func _ring() -> void:
+	var off := randf() * TAU
+	for i in 12:
+		fire(Vector2.from_angle(off + i * TAU / 12.0), position)
+
+
+func _wall() -> void:
+	var ss := get_viewport_rect().size
+	var gap := randi() % 5
+	for i in 5:
+		if i == gap:
+			continue
+		fire(Vector2(0, 1), Vector2(ss.x * (i + 0.5) / 5.0, position.y + _size * 0.5 * _scale))
+
+
+func _wall_rain() -> void:
+	_wall()
+	var origin := _origin()
+	for i in range(-1, 2):
+		fire(Vector2(i * 0.5, 1).normalized(), origin)
+
+
+func _burst() -> void:
+	for k in 3:
+		get_tree().create_timer(0.16 * k).timeout.connect(func() -> void:
+			if _dead or Game.state != Game.State.PLAY:
+				return
+			fire(_target(), _origin()))
+
+
+func _spiral() -> void:
+	var ang := randf() * TAU
+	for k in 14:
+		get_tree().create_timer(0.06 * k).timeout.connect(func() -> void:
+			if _dead or Game.state != Game.State.PLAY:
+				return
+			fire(Vector2.from_angle(ang + 0.42 * k), _origin()))
 
 
 func fire(dir: Vector2, origin: Vector2) -> void:

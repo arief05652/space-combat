@@ -36,6 +36,7 @@ const ASTEROID_INTERVAL := 3.5
 
 
 func _ready() -> void:
+	Sfx.play_music("game")
 	Game.world = self
 	_rebuild_background()
 	_spawn_player()
